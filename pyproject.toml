@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moe-decode-kernels"
+version = "0.1.0.dev0"
+description = "Decode MoE kernels for SM8x (BF16, W4A16) using the weight-major layout from MonoMoE (arXiv:2609.04244); experimental"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = ["torch>=2.4", "numpy"]
+
+[project.optional-dependencies]
+gpu = ["triton>=3.2"]
+test = ["pytest>=8"]
+bench = ["matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["moe_decode_kernels*"]
+
+[tool.setuptools.package-data]
+"moe_decode_kernels.kernels" = ["configs/**/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/experimental"]
+markers = [
+  "gpu: needs a CUDA GPU",
+  "slow: full-size shapes; slow under TRITON_INTERPRET=1",
+  "real_weights: needs MOE_DECODE_REAL_WEIGHTS (see scripts/fetch_expert_weights.py)",
+]
+
+[tool.ruff]
+line-length = 100

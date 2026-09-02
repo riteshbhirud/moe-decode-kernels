@@ -1,0 +1,7 @@
+upstream/
+__pycache__/
+*.pyc
+.pytest_cache/
+/results/
+.venv/
+/logs/
