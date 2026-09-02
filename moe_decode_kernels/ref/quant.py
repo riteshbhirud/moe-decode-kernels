@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import torch
+
+GROUP_SIZE = 128
+ZERO_POINT = 8
+
+
+@dataclass
+class QuantizedMoEWeights:
+    q13: torch.Tensor
+    s13: torch.Tensor
+    q2: torch.Tensor
+    s2: torch.Tensor
+    group_size: int = GROUP_SIZE
+
+    def dequant(self, dtype=torch.float32):
+        return (dequantize(self.q13, self.s13, self.group_size, dtype),
+                dequantize(self.q2, self.s2, self.group_size, dtype))
+
+
+def quantize_rtn(w: torch.Tensor, group_size: int = GROUP_SIZE,
+                 scale_dtype: torch.dtype = torch.bfloat16):
+    *lead, n, k = w.shape
+    if k % group_size:
+        raise ValueError(f"K={k} not a multiple of group_size={group_size}")
+    wg = w.float().reshape(*lead, n, k // group_size, group_size)
+    s = (wg.abs().amax(dim=-1) / 7.0).to(scale_dtype)
+    s = torch.where(s.float() == 0, torch.ones_like(s), s)
+    q = torch.clamp(torch.round(wg / s.float().unsqueeze(-1)), -8, 7) + ZERO_POINT
+    return q.to(torch.uint8).reshape(*lead, n, k), s
+
+
+def dequantize(q: torch.Tensor, s: torch.Tensor, group_size: int = GROUP_SIZE,
+               dtype=torch.float32) -> torch.Tensor:
+    *lead, n, k = q.shape
+    w = (q.float() - ZERO_POINT).reshape(*lead, n, k // group_size, group_size)
+    return (w * s.float().unsqueeze(-1)).reshape(*lead, n, k).to(dtype)
+
+
+def quantize_moe(w13: torch.Tensor, w2: torch.Tensor, group_size: int = GROUP_SIZE,
+                 scale_dtype: torch.dtype = torch.bfloat16) -> QuantizedMoEWeights:
+    q13, s13 = quantize_rtn(w13, group_size, scale_dtype)
+    q2, s2 = quantize_rtn(w2, group_size, scale_dtype)
+    return QuantizedMoEWeights(q13, s13, q2, s2, group_size)
+
+
+def _pack_last(q: torch.Tensor) -> torch.Tensor:
+    *lead, k = q.shape
+    if k % 8:
+        raise ValueError("K must be a multiple of 8")
+    q = q.to(torch.int64).reshape(*lead, k // 8, 8)
+    shifts = torch.arange(0, 32, 4, dtype=torch.int64, device=q.device)
+    words = (q << shifts).sum(dim=-1)
+    words = torch.where(words >= 2 ** 31, words - 2 ** 32, words)
+    return words.to(torch.int32)
+
+
+def _unpack_last(words: torch.Tensor) -> torch.Tensor:
+    w = words.to(torch.int64) & 0xFFFFFFFF
+    shifts = torch.arange(0, 32, 4, dtype=torch.int64, device=words.device)
+    q = (w.unsqueeze(-1) >> shifts) & 0xF
+    return q.reshape(*words.shape[:-1], words.shape[-1] * 8).to(torch.uint8)
+
+
+def pack_kmajor(q: torch.Tensor) -> torch.Tensor:
+    return _pack_last(q).contiguous()
+
+
+def unpack_kmajor(words: torch.Tensor) -> torch.Tensor:
+    return _unpack_last(words)
+
+
+def pack_gptq(q: torch.Tensor) -> torch.Tensor:
+    return _pack_last(q).transpose(-1, -2).contiguous()
+
+
+def unpack_gptq(qweight: torch.Tensor) -> torch.Tensor:
+    return _unpack_last(qweight.transpose(-1, -2))
+
+
+def gptq_scales(s: torch.Tensor) -> torch.Tensor:
+    return s.transpose(-1, -2).contiguous()
