@@ -1,0 +1,37 @@
+Modifies flashinfer/fused_moe/backends/frost_low_latency/runner.py from
+FlashInfer (https://github.com/flashinfer-ai/flashinfer), commit f779e60b.
+Original file: SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+SPDX-License-Identifier: Apache-2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+Change: adds two (H, I, top_k) entries to the SM80 ampere_mma admission check.
+Benchmark-only; applied to a temporary copy by scripts/cluster/frost_patched_overlay.sh.
+
+diff --git a/flashinfer/fused_moe/backends/frost_low_latency/runner.py b/flashinfer/fused_moe/backends/frost_low_latency/runner.py
+index 2743504dc..726bddbc3 100644
+--- a/flashinfer/fused_moe/backends/frost_low_latency/runner.py
++++ b/flashinfer/fused_moe/backends/frost_low_latency/runner.py
+@@ -24,6 +24,8 @@ from ...runners import MoERunner, _validate_prerouted_inputs
+ from .fma.activation_config import ACTIVATIONS, lower_activation
+ 
+ 
++MOE_DECODE_EXTRA_SM80_SHAPES = ((2048, 1408, 6), (2048, 768, 8))
++
+ class FrostLowLatencyRunner(MoERunner):
+     backend_key = "frost_low_latency"
+     supported_routing_modes = (
+@@ -562,6 +564,16 @@ class FrostLowLatencyRunner(MoERunner):
+                                 and self.config.quant.weight is QuantFormat.BF16
+                                 and self.config.activation == SwiGLU()
+                             )
++                            or (
++                                (
++                                    inputs[0].shape[1],
++                                    self.config.experts.intermediate_size,
++                                    self.config.routing.top_k,
++                                )
++                                in MOE_DECODE_EXTRA_SM80_SHAPES
++                                and self.config.quant.weight is QuantFormat.BF16
++                                and self.config.activation == SwiGLU()
++                            )
+                         )
+                     )
+                     or (
