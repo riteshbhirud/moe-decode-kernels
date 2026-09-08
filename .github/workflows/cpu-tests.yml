@@ -1,0 +1,58 @@
+name: cpu-tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpu-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interpreter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TRITON_INTERPRET: "1"
+      MOE_DECODE_LOG_DIR: ${{ github.workspace }}/logs/cpu
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install CPU torch, triton, pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install triton numpy pytest matplotlib
+
+      - name: Run interpreter tests
+        run: scripts/run_cpu_tests.sh
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## CPU interpreter tests"
+            echo '```'
+            cat "$MOE_DECODE_LOG_DIR/env.txt" 2>/dev/null
+            echo
+            tail -n 40 "$MOE_DECODE_LOG_DIR/pytest.log" 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-test-logs
+          path: logs/
+          if-no-files-found: warn
+          retention-days: 30
