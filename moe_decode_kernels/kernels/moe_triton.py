@@ -68,7 +68,8 @@ def _slot_meta(ids_ptr, P, E, slot_j, T_PAD: tl.constexpr, BLOCK_P: tl.constexpr
         e_sel += tl.sum(tl.where(hit, offs_e, 0), axis=0)
         found += tl.sum(hit.to(tl.int32), axis=0)
         base += tl.sum(act, axis=0)
-    m = (ids == e_sel) & (found > 0)
+    found_b = tl.zeros([BLOCK_P], dtype=tl.int32) + found
+    m = (ids == e_sel) & (found_b > 0)
     pos = tl.cumsum(m.to(tl.int32), axis=0) - 1
     offs_t = tl.arange(0, T_PAD)
     sel = m[None, :] & (pos[None, :] == offs_t[:, None])
@@ -176,11 +177,12 @@ def _combine_kernel(y_ptr, ids_ptr, w_ptr, out_ptr, H, E,
     for s in tl.static_range(TOPK):
         p = t * TOPK + s
         eid = tl.load(ids_ptr + p)
-        valid = (eid >= 0) & (eid < E)
+        eid_b = tl.zeros([BLOCK_H], dtype=tl.int32) + eid
+        valid_b = (eid_b >= 0) & (eid_b < E)
         w = tl.load(w_ptr + p).to(tl.float32)
         y = tl.load(y_ptr + p.to(tl.int64) * stride_ym + offs_h,
-                    mask=hmask & valid, other=0.0)
-        acc += tl.where(valid, w * y, 0.0)
+                    mask=hmask & valid_b, other=0.0)
+        acc += tl.where(valid_b, w * y, 0.0)
     tl.store(out_ptr + t.to(tl.int64) * stride_om + offs_h,
              acc.to(out_ptr.dtype.element_ty), mask=hmask)
 
