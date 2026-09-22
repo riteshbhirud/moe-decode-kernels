@@ -58,13 +58,16 @@ sbatch -p <partition> -A <account> --gres=gpu:<a100-80gb-gres-type>:1 scripts/cl
 
 | Component | CPU-validated | GPU benchmarks |
 |---|---|---|
-| Reference MoE, INT4 quantizer, packings | pending CI | in progress |
-| Routing-metadata kernel | pending CI | in progress |
-| FC1/FC2/combine kernels, BF16 and W4A16 | pending CI | in progress |
-| Routing inside FC1/FC2 | pending CI | in progress |
-| Determinism, custom ops, registry | pending CI | in progress |
-| Baseline adapters (vLLM Triton/Marlin, FlashInfer Frost/cuDNN) | n/a (GPU only) | in progress |
-| Benchmark tooling, gates, report | pending CI | in progress |
+| Reference MoE, INT4 quantizer, packings | passed in CI | in progress |
+| Routing-metadata kernel | passed in CI (Triton interpreter) | in progress |
+| FC1/FC2/combine kernels, BF16 and W4A16 | passed in CI (Triton interpreter, fp32/fp16) | in progress |
+| Routing inside FC1/FC2 (bitwise equal to the four-launch path) | passed in CI (Triton interpreter, fp32/fp16) | in progress |
+| Determinism, custom ops (`opcheck`), registry | passed in CI (Triton interpreter) | in progress |
+| CUDA-graph capture and replay, BF16 numerics, full shapes | needs GPU | in progress |
+| Baseline adapters (vLLM Triton/Marlin, FlashInfer Frost/cuDNN) | needs GPU | in progress |
+| Benchmark tooling, gates, report | passed in CI | in progress |
+
+CPU status comes from the `cpu-tests` workflow (Ubuntu, CPU torch, Triton interpreter).
 
 ## License
 
