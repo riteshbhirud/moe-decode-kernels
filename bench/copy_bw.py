@@ -32,7 +32,7 @@ def main(argv=None) -> int:
         size = n * 2
         for kind, fn, nbytes in (
             ("copy", lambda: dst.copy_(src), 2 * size),
-            ("read", lambda: torch.sum(src, dtype=torch.float32, out=acc), size),
+            ("read", lambda: torch.sum(src, dim=0, dtype=torch.float32, out=acc), size),
         ):
             st = time_graph([fn], replays=args.replays)
             st.update(kernel=kind, size_mib=mib, bytes=nbytes,
