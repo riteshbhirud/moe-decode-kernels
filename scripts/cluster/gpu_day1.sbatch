@@ -2,7 +2,8 @@
 #SBATCH --job-name=moe-decode-day1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --gres=gpu:1
+#SBATCH --gpus=1
+#SBATCH --constraint=a100-80g
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
 #SBATCH --time=08:00:00
@@ -14,10 +15,11 @@ R="$MOE_DECODE_OUT/results"
 B="$R/bench_moe"
 mkdir -p "$R" "$B" "$R/ncu" "$MOE_DECODE_OUT/logs"
 STATUS="$MOE_DECODE_OUT/logs/day1_${J}.status"
-step() { local name="$1"; shift; echo "=== $name: $*"; "$@"; local rc=$?; echo "$name $rc" >> "$STATUS"; return $rc; }
+step() { local name="$1"; shift; echo "=== $name: $*"; "$@"; local rc=$?; echo "$name $rc" >> "$STATUS"
+  if [ $rc -ne 0 ]; then echo "=== $name failed with exit $rc; stopping"; cat "$STATUS"; exit $rc; fi; }
 
 nvidia-smi -q > "$MOE_DECODE_OUT/logs/nvidia_smi_${J}.txt"
-step env python bench/env_capture.py --require-a100-80gb || { echo "not an A100 80GB; stopping"; exit 4; }
+(step env python bench/env_capture.py --require-a100-80gb) || { echo "not an A100 80GB; stopping"; exit 4; }
 cp "$R/env.json" "$R/env_${J}.json"
 
 step test_cpu env MOE_DECODE_LOG_DIR="$MOE_DECODE_OUT/logs/cpu_tests_${J}" scripts/run_cpu_tests.sh
