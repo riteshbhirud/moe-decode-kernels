@@ -22,13 +22,18 @@ nvidia-smi -q > "$MOE_DECODE_OUT/logs/nvidia_smi_${J}.txt"
 (step env python bench/env_capture.py --require-a100-80gb) || { echo "not an A100 80GB; stopping"; exit 4; }
 cp "$R/env.json" "$R/env_${J}.json"
 
-step test_cpu env MOE_DECODE_LOG_DIR="$MOE_DECODE_OUT/logs/cpu_tests_${J}" scripts/run_cpu_tests.sh
-step test_gpu python -m pytest tests/experimental -q -m "not real_weights" \
-  --junitxml="$R/pytest_gpu_${J}.xml"
-step fetch python scripts/fetch_expert_weights.py
 W="$MOE_DECODE_OUT/weights/deepseek-ai__DeepSeek-V2-Lite_L1.pt"
-step test_real env MOE_DECODE_REAL_WEIGHTS="$W" python -m pytest tests/experimental -q \
-  -m real_weights -s --junitxml="$R/pytest_real_${J}.xml"
+if [ "${SKIP_TESTS:-0}" = 1 ]; then
+  echo "tests skipped: SKIP_TESTS=1" | tee -a "$STATUS"
+  [ -f "$W" ] || step fetch python scripts/fetch_expert_weights.py
+else
+  step test_cpu env MOE_DECODE_LOG_DIR="$MOE_DECODE_OUT/logs/cpu_tests_${J}" scripts/run_cpu_tests.sh
+  step test_gpu python -m pytest tests/experimental -q -m "not real_weights" \
+    --junitxml="$R/pytest_gpu_${J}.xml"
+  step fetch python scripts/fetch_expert_weights.py
+  step test_real env MOE_DECODE_REAL_WEIGHTS="$W" python -m pytest tests/experimental -q \
+    -m real_weights -s --junitxml="$R/pytest_real_${J}.xml"
+fi
 
 step copy_bw python bench/copy_bw.py --sizes-mib 256 1024 2048 --out "$R/copy_bw_${J}.json"
 CBW="$R/copy_bw_${J}.json"
