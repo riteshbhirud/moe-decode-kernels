@@ -60,9 +60,11 @@ def test_real_w4a16_kernel_vs_dequant_ref(real, M):
     d2 = Q.dequantize(q.q2, s2)
     ref = moe_ref(x, d13, d2, ids, tw, intermediate_dtype=None if dtype == torch.float32
                   else dtype, out_dtype=torch.float32)
+    print(f"\nM={M}: W4A16 kernel vs dequantized reference (same ints and scales) output rel err "
+          f"{((out.float().cpu() - ref).norm() / ref.norm()).item():.3e}")
     assert_close(out, ref, dtype, f"real W4A16 M={M}")
     full = moe_ref(x, d["w13"].float(), d["w2"].float(), ids, tw, out_dtype=torch.float32)
-    print(f"\nM={M}: W4A16 vs BF16-weight output rel err "
+    print(f"M={M}: W4A16 vs BF16-weight output rel err (quantization error) "
           f"{((out.float().cpu() - full).norm() / full.norm()).item():.4f}")
 
 
