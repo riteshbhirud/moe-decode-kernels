@@ -10,6 +10,8 @@
 #SBATCH --output=/scratch4/%u/moe-decode-kernels/logs/%x_%j.out
 set -uo pipefail
 source "$(dirname "$0")/env.sh" 2>/dev/null || source scripts/cluster/env.sh
+# FlashInfer's cuDNN backend compiles with nvcc at run time; the same module provides ncu
+command -v nvcc >/dev/null || module load "${CUDA_MODULE:-cuda/13.1}"
 J="${SLURM_JOB_ID:-local}"
 R="$MOE_DECODE_OUT/results"
 B="$R/bench_moe"
