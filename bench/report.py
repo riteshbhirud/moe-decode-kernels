@@ -19,7 +19,7 @@ DATASHEET_BF16_TFLOPS = {
 }
 SHAPE_RE = re.compile(r"E(\d+)_N(\d+)_H(\d+)_k(\d+)")
 COLUMNS = ("shape", "fmt", "backend", "cache", "M", "median_us", "p10_us", "p90_us",
-           "gbps", "pct_measured_peak", "status")
+           "gbps", "pct_measured_peak", "status", "reason")
 
 
 def load(paths):
@@ -45,9 +45,11 @@ def summarize(runs):
     table = []
     for run in runs:
         for r in run["rows"]:
-            if "M" not in r:
-                continue
             row = {c: r.get(c) for c in COLUMNS}
+            if row["reason"] is None:
+                row["reason"] = r.get("error")
+            if row["reason"] is None and r.get("status") == "failed_check":
+                row["reason"] = f"check_rel_err={r.get('check_rel_err')}"
             f = flops(r)
             if r.get("median_us") and r.get("bytes"):
                 t = r["median_us"] * 1e-6
@@ -67,7 +69,7 @@ def fmt_cell(v):
         return "-"
     if isinstance(v, float):
         return f"{v:.1f}"
-    return str(v)
+    return str(v).replace("|", "\\|").replace("\n", " ")
 
 
 def to_markdown(table, runs) -> str:
