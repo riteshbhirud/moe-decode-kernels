@@ -55,6 +55,9 @@ if OVL=$(bash scripts/cluster/frost_patched_overlay.sh | tail -1); then
     --backends flashinfer_frost_bf16 --M 4 8 --copy-bw "$CBW" --out "$B/frost_patched_${J}.json"
 fi
 
+step report python bench/report.py "$B/w4a16_untuned_${J}.json" "$B/w4a16_tuned_${J}.json" \
+  "$B/bf16_${J}.json" --out-dir "$R/report_${J}"
+
 step gates python bench/gates.py "$B/bf16_${J}.json" "$B/w4a16_tuned_${J}.json" \
   --out "$R/gates_${J}.json"
 
@@ -68,6 +71,4 @@ else
   echo "ncu 0 skipped: ncu not on PATH" >> "$STATUS"
 fi
 
-step report python bench/report.py "$B/w4a16_untuned_${J}.json" "$B/w4a16_tuned_${J}.json" \
-  "$B/bf16_${J}.json" --out-dir "$R/report_${J}"
 cat "$STATUS"
