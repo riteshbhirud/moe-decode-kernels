@@ -44,7 +44,7 @@ step bench_w4_untuned python bench/bench_moe.py --fmt w4a16 --M 1 2 3 4 8 16 32 
   --copy-bw "$CBW" --out "$B/w4a16_untuned_${J}.json"
 step bench_w4_real python bench/bench_moe.py --fmt w4a16 --M 1 2 4 8 16 \
   --shapes E64_N1408_H2048_k6 --weights "$W" --copy-bw "$CBW" --out "$B/w4a16_real_${J}.json"
-step autotune_w4 python bench/autotune.py --fmt w4a16
+step autotune_w4 python bench/autotune.py --fmt w4a16 --search two_stage --buckets 1 2 4 8 16
 step bench_w4_tuned env MOE_DECODE_CONFIG_DIR="$MOE_DECODE_OUT/configs" \
   python bench/bench_moe.py --fmt w4a16 --M 1 2 3 4 8 16 32 \
   --copy-bw "$CBW" --out "$B/w4a16_tuned_${J}.json"
