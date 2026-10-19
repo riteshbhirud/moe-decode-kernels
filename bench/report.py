@@ -306,7 +306,7 @@ def plot(table, runs, path: Path):
                  fontsize=11, color=ink, x=0.01, ha="left")
     fig.legend(handles.values(), handles.keys(), loc="lower center", ncol=3, fontsize=8,
                frameon=False, labelcolor=muted)
-    fig.tight_layout(rect=(0, 0.9 / fig.get_figheight(), 1, 0.985))
+    fig.tight_layout(rect=(0, (0.4 + 0.18 * -(-len(handles) // 3)) / fig.get_figheight(), 1, 0.985))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
     plt.close(fig)
