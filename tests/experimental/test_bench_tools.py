@@ -63,3 +63,39 @@ def test_report_on_dry_run_output(tmp_path, monkeypatch):
 def test_report_flops_from_shape_name():
     report = pytest.importorskip("report")
     assert report.flops({"shape": "E64_N1408_H2048_k6", "M": 2}) == 2.0 * 2 * 6 * 3 * 1408 * 2048
+
+
+def test_report_bytes_read():
+    report = pytest.importorskip("report")
+    n = 3 * 1408 * 2048
+    b = report.bytes_read("E64_N1408_H2048_k6", "w4a16", 1, 6)
+    assert b["weights"] == 6 * n / 2 and b["scales"] == 6 * n / 128 * 2
+    assert b["activations"] == 6 * (2 * 2048 + 2 * 1408 + 4 * 2048)
+    assert b["total"] == b["weights"] + b["scales"] + b["activations"]
+    assert report.bytes_read("E64_N1408_H2048_k6", "bf16", 1, 6)["weights"] == 6 * n * 2
+
+
+def test_report_expert_reads_per_backend():
+    report = pytest.importorskip("report")
+    ids = [0] * 9 + [1, 2, 3]  # expert 0 takes 9 tokens
+    reads = lambda b, M=2, d=4, i=ids: report.expert_read_range(b, 64, 6, M, d, i)  # noqa: E731
+    assert reads("triton_decode_w4a16") == (4, 4)
+    assert reads("vllm_marlin_w4a16") == (5, 5)  # two blocks of 8 for expert 0
+    assert reads("flashinfer_frost_bf16") == (12, 12)
+    assert reads("vllm_triton_bf16") == (12, 12)  # M*k*4 <= E: one read per pair
+    assert reads("vllm_triton_bf16", M=3) == (4, 4)  # aligned, blocks of 16
+    assert reads("flashinfer_frost_bf16[patched]") == (4, 12)
+    assert reads("vllm_marlin_w4a16", M=32, d=60, i=None) == (60, 192)
+
+
+def test_report_flags():
+    report = pytest.importorskip("report")
+    base = dict(shape="E64_N1408_H2048_k6", fmt="w4a16", backend="triton_decode_w4a16", M=1,
+                status="ok", median_us=100.0, distinct_experts=6, weights="synthetic")
+    run = dict(_path="x", copy_bw={"peak_measured_gbps": 1000.0}, args={}, rows=[
+        dict(base, cache="cold", n=200), dict(base, cache="cold", n=5),
+        dict(base, cache="warm", n=200), dict(base, cache="cold", n=200, median_us=10.0)])
+    rows = report.summarize([run])
+    assert sorted(r["flags"] for r in rows) == ["", "c", "o", "r"]
+    ok = next(r for r in rows if r["flags"] == "")
+    assert ok["pct_copy_bw"] == pytest.approx(100 * ok["bytes_read"]["total"] / 1e-4 / 1e9 / 1000)
