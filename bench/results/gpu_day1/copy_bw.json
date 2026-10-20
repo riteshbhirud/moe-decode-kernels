@@ -1,0 +1,139 @@
+{
+ "kind": "copy_bw",
+ "env": {
+  "timestamp_utc": "2026-12-20T04:35:53.173939+00:00",
+  "host": "uri-gpu004",
+  "slurm_job_id": "3441834",
+  "argv": [
+   "bench/copy_bw.py",
+   "--sizes-mib",
+   "256",
+   "1024",
+   "2048",
+   "--out",
+   "$MOE_DECODE_OUT/results/copy_bw_3441834.json"
+  ],
+  "python": "3.12.13",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "versions": {
+   "torch": "2.14.0",
+   "triton": "3.8.0",
+   "vllm": "0.35.0",
+   "flashinfer-python": "0.7.6.post1",
+   "nvidia-cutlass-dsl": "4.8.0",
+   "nvidia-cudnn-cu12": null,
+   "nvidia-cudnn-cu13": "9.24.0.43",
+   "numpy": "2.4.6"
+  },
+  "git": {
+   "repo": {
+    "path": "$REPO",
+    "head": "5f96a8d10fe11d1c9e65c61d137e60e1adf0d6fb",
+    "dirty": false
+   }
+  },
+  "config_dir": "<package default>",
+  "torch_cuda": "13.0",
+  "gpu": {
+   "name": "NVIDIA A100-SXM4-80GB",
+   "cc": "8.0",
+   "sm_count": 108,
+   "total_mem_gb": 79.25,
+   "l2_bytes": 41943040,
+   "form_factor": "SXM",
+   "driver_version": "595.91.07",
+   "driver_cuda_version": "13.2",
+   "nvidia_smi": "NVIDIA A100-SXM4-80GB, 595.91.07, 1410 MHz, 1593 MHz, 500.00 W, Enabled"
+  }
+ },
+ "rows": [
+  {
+   "median_us": 314.36800956726074,
+   "p10_us": 311.2959861755371,
+   "p90_us": 322.56001234054565,
+   "mean_us": 316.47743940353394,
+   "min_us": 310.2720081806183,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "copy",
+   "size_mib": 256,
+   "bytes": 536870912,
+   "gbps_median": 1707.7784496553031
+  },
+  {
+   "median_us": 179.19999361038208,
+   "p10_us": 177.15199291706085,
+   "p90_us": 183.29599499702454,
+   "mean_us": 180.01919716596603,
+   "min_us": 176.12800002098083,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "read",
+   "size_mib": 256,
+   "bytes": 268435456,
+   "gbps_median": 1497.965767697706
+  },
+  {
+   "median_us": 1329.15198802948,
+   "p10_us": 1326.0799646377563,
+   "p90_us": 1332.2240114212036,
+   "mean_us": 1328.9676713943481,
+   "min_us": 1320.9600448608398,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "copy",
+   "size_mib": 1024,
+   "bytes": 2147483648,
+   "gbps_median": 1615.6795214847696
+  },
+  {
+   "median_us": 633.8559985160828,
+   "p10_us": 630.7839751243591,
+   "p90_us": 635.9040141105652,
+   "mean_us": 633.3439993858337,
+   "min_us": 626.6880035400391,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "read",
+   "size_mib": 1024,
+   "bytes": 1073741824,
+   "gbps_median": 1693.9838488769246
+  },
+  {
+   "median_us": 2651.1359214782715,
+   "p10_us": 2647.0398902893066,
+   "p90_us": 2703.360080718994,
+   "mean_us": 2659.368896484375,
+   "min_us": 2643.968105316162,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "copy",
+   "size_mib": 2048,
+   "bytes": 4294967296,
+   "gbps_median": 1620.0479429229451
+  },
+  {
+   "median_us": 1225.7280349731445,
+   "p10_us": 1221.6320037841797,
+   "p90_us": 1230.847954750061,
+   "mean_us": 1225.7894587516785,
+   "min_us": 1218.559980392456,
+   "n": 50,
+   "calls_per_replay": 1,
+   "l2_flush_between_replays": true,
+   "kernel": "read",
+   "size_mib": 2048,
+   "bytes": 2147483648,
+   "gbps_median": 1752.006633385889
+  }
+ ],
+ "peak_measured_gbps": 1752.006633385889,
+ "peak_measured_kernel": "read",
+ "datasheet_gbps": 2039.0,
+ "note": "measured; datasheet value is vendor spec, not measured"
+}

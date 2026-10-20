@@ -1,0 +1,198 @@
+{
+ "kind": "gates",
+ "inputs": [
+  "$MOE_DECODE_OUT/results/bench_moe/bf16_3441834.json",
+  "$MOE_DECODE_OUT/results/bench_moe/w4a16_tuned_3441834.json"
+ ],
+ "margin": 0.02,
+ "result": {
+  "E128_N768_H2048_k8": {
+   "G0": {
+    "verdict": "FAIL",
+    "cells": [
+     {
+      "M": 1,
+      "triton_us": 56.52480125427246,
+      "marlin_us": 45.05600035190582,
+      "speedup": 0.7971014378135516,
+      "status": "loss"
+     },
+     {
+      "M": 2,
+      "triton_us": 91.23839735984802,
+      "marlin_us": 54.16960120201111,
+      "speedup": 0.5937149574029008,
+      "status": "loss"
+     },
+     {
+      "M": 4,
+      "triton_us": 160.35840511322021,
+      "marlin_us": 79.05279994010925,
+      "speedup": 0.4929757182624412,
+      "status": "loss"
+     },
+     {
+      "M": 8,
+      "triton_us": 233.98399353027344,
+      "marlin_us": 110.48959493637085,
+      "speedup": 0.47221005706134095,
+      "status": "loss"
+     },
+     {
+      "M": 16,
+      "triton_us": 349.0816116333008,
+      "marlin_us": 158.00319910049438,
+      "speedup": 0.4526253856833678,
+      "status": "loss"
+     }
+    ]
+   },
+   "G1": {
+    "verdict": "FAIL",
+    "threshold_pct": 85.0,
+    "cells": [
+     {
+      "M": 1,
+      "pct_measured_peak": 75.33810250325807
+     },
+     {
+      "M": 2,
+      "pct_measured_peak": 85.76523009365827
+     },
+     {
+      "M": 3,
+      "pct_measured_peak": 91.55009721179204
+     },
+     {
+      "M": 4,
+      "pct_measured_peak": 87.8483500768906
+     },
+     {
+      "M": 5,
+      "status": "missing"
+     },
+     {
+      "M": 6,
+      "status": "missing"
+     },
+     {
+      "M": 7,
+      "status": "missing"
+     },
+     {
+      "M": 8,
+      "pct_measured_peak": 77.3589758920177
+     }
+    ]
+   },
+   "G2": {
+    "verdict": "FAIL",
+    "threshold_pct": 80.0,
+    "cells": [
+     {
+      "M": 1,
+      "pct_measured_peak": 62.043143000885166
+     }
+    ]
+   },
+   "G3": {
+    "verdict": "PASS",
+    "failures": []
+   }
+  },
+  "E64_N1408_H2048_k6": {
+   "G0": {
+    "verdict": "FAIL",
+    "cells": [
+     {
+      "M": 1,
+      "triton_us": 72.57600128650665,
+      "marlin_us": 56.832000613212585,
+      "speedup": 0.7830687776370893,
+      "status": "loss"
+     },
+     {
+      "M": 2,
+      "triton_us": 116.60800129175186,
+      "marlin_us": 68.86400282382965,
+      "speedup": 0.5905598420431949,
+      "status": "loss"
+     },
+     {
+      "M": 4,
+      "triton_us": 197.88800179958344,
+      "marlin_us": 100.73599964380264,
+      "speedup": 0.5090556209962938,
+      "status": "loss"
+     },
+     {
+      "M": 8,
+      "triton_us": 297.4720001220703,
+      "marlin_us": 142.59199798107147,
+      "speedup": 0.47934594826591265,
+      "status": "loss"
+     },
+     {
+      "M": 16,
+      "triton_us": 407.29600191116333,
+      "marlin_us": 186.49600446224213,
+      "speedup": 0.4578881294860326,
+      "status": "loss"
+     }
+    ]
+   },
+   "G1": {
+    "verdict": "FAIL",
+    "threshold_pct": 85.0,
+    "cells": [
+     {
+      "M": 1,
+      "pct_measured_peak": 78.66842649934848
+     },
+     {
+      "M": 2,
+      "pct_measured_peak": 82.37287689257143
+     },
+     {
+      "M": 3,
+      "pct_measured_peak": 86.4322183704821
+     },
+     {
+      "M": 4,
+      "pct_measured_peak": 89.79804021366978
+     },
+     {
+      "M": 5,
+      "status": "missing"
+     },
+     {
+      "M": 6,
+      "status": "missing"
+     },
+     {
+      "M": 7,
+      "status": "missing"
+     },
+     {
+      "M": 8,
+      "pct_measured_peak": 76.79771816227759
+     }
+    ]
+   },
+   "G2": {
+    "verdict": "FAIL",
+    "threshold_pct": 80.0,
+    "cells": [
+     {
+      "M": 1,
+      "pct_measured_peak": 66.86816076325195
+     }
+    ]
+   },
+   "G3": {
+    "verdict": "PASS",
+    "failures": []
+   }
+  }
+ }
+}
