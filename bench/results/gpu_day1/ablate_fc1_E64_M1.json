@@ -1,0 +1,257 @@
+{
+ "kind": "ablate_fc1",
+ "env": {
+  "timestamp_utc": "2026-12-20T08:07:51.811634+00:00",
+  "host": "uri-gpu007",
+  "slurm_job_id": "3449336",
+  "argv": [
+   "bench/ablate_fc1.py",
+   "--M",
+   "1",
+   "--tiles",
+   "32,128,4,3",
+   "64,128,4,3",
+   "--replays",
+   "200",
+   "--copy-bw",
+   "bench/results/gpu_day1/copy_bw.json",
+   "--out",
+   "$MOE_DECODE_OUT/ablate_fc1.json",
+   "--dump-ir",
+   "$MOE_DECODE_OUT/ir"
+  ],
+  "python": "3.12.13",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "versions": {
+   "torch": "2.14.0",
+   "triton": "3.8.0",
+   "vllm": "0.35.0",
+   "flashinfer-python": "0.7.6.post1",
+   "nvidia-cutlass-dsl": "4.8.0",
+   "nvidia-cudnn-cu12": null,
+   "nvidia-cudnn-cu13": "9.24.0.43",
+   "numpy": "2.4.6"
+  },
+  "git": {
+   "repo": {
+    "path": "$REPO",
+    "head": "0259b8905cd2f64d45d311dabcb306090276178e",
+    "dirty": true
+   }
+  },
+  "config_dir": "<package default>",
+  "torch_cuda": "13.0",
+  "gpu": {
+   "name": "NVIDIA A100-SXM4-80GB",
+   "cc": "8.0",
+   "sm_count": 108,
+   "total_mem_gb": 79.25,
+   "l2_bytes": 41943040,
+   "form_factor": "SXM",
+   "driver_version": "595.91.07",
+   "driver_cuda_version": "13.2",
+   "nvidia_smi": "NVIDIA A100-SXM4-80GB, 595.91.07, 1410 MHz, 1593 MHz, 500.00 W, Enabled"
+  }
+ },
+ "args": {
+  "shape": "E64_N1408_H2048_k6",
+  "M": 1,
+  "tiles": [
+   "32,128,4,3",
+   "64,128,4,3"
+  ],
+  "replays": 200,
+  "copy_bw": "bench/results/gpu_day1/copy_bw.json",
+  "out": "$MOE_DECODE_OUT/ablate_fc1.json",
+  "dump_ir": "$MOE_DECODE_OUT/ir",
+  "dry_run": false
+ },
+ "copy_bw_gbps": 1752.006633385889,
+ "weight_copies": 11,
+ "rows": [
+  {
+   "variant": "load",
+   "what": "load packed INT4 words, reduce",
+   "block_w": 32,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    44
+   ],
+   "bytes_read": 17301504.0,
+   "read_GBps": 1074.3121816817638,
+   "pct_copy_bw": 61.31895628760104,
+   "median_us": 16.104726628823713,
+   "p10_us": 16.011636365543712,
+   "p90_us": 16.197818246754732,
+   "mean_us": 16.0805233432488,
+   "min_us": 15.918546102263711,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "load_dequant",
+   "what": "also load scales, unpack, centre and convert to BF16 (load layout); xor",
+   "block_w": 32,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    44
+   ],
+   "bytes_read": 17842176.0,
+   "read_GBps": 352.97237443864464,
+   "pct_copy_bw": 20.146748745836543,
+   "median_us": 50.548363815654405,
+   "p10_us": 50.36218057979237,
+   "p90_us": 50.64145543358543,
+   "mean_us": 50.55069107900967,
+   "min_us": 50.26908896186135,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "load_dequant_tile",
+   "what": "same, reshaped to a [W, K] tile as in the kernel (adds a convert_layout the kernel does not have)",
+   "block_w": 32,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    44
+   ],
+   "bytes_read": 17842176.0,
+   "read_GBps": 328.19176785053236,
+   "pct_copy_bw": 18.732335916803937,
+   "median_us": 54.365093057805844,
+   "p10_us": 54.27200143987482,
+   "p90_us": 54.45817925713279,
+   "mean_us": 54.395811151374474,
+   "min_us": 54.178909821943805,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "full",
+   "what": "the FC1 kernel itself (_gemm_kernel): also loads x, dots, SwiGLU, stores",
+   "block_w": 32,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    44
+   ],
+   "bytes_read": 17866752.0,
+   "read_GBps": 374.1286503602864,
+   "pct_copy_bw": 21.35429416938072,
+   "median_us": 47.755636952140115,
+   "p10_us": 47.66254533420909,
+   "p90_us": 48.12799800526012,
+   "mean_us": 47.848261974074624,
+   "min_us": 47.66254533420909,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "load",
+   "what": "load packed INT4 words, reduce",
+   "block_w": 64,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    22
+   ],
+   "bytes_read": 17301504.0,
+   "read_GBps": 613.3861224413491,
+   "pct_copy_bw": 35.01049087102671,
+   "median_us": 28.206546198238026,
+   "p10_us": 28.113454580307007,
+   "p90_us": 28.29963510686701,
+   "mean_us": 28.20142550901933,
+   "min_us": 28.020362962375987,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "load_dequant",
+   "what": "also load scales, unpack, centre and convert to BF16 (load layout); xor",
+   "block_w": 64,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    22
+   ],
+   "bytes_read": 17842176.0,
+   "read_GBps": 247.30837999388302,
+   "pct_copy_bw": 14.11572166915489,
+   "median_us": 72.14545661752874,
+   "p10_us": 71.86618176373568,
+   "p90_us": 72.33163443478671,
+   "mean_us": 72.12311267852783,
+   "min_us": 71.58690690994263,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "load_dequant_tile",
+   "what": "same, reshaped to a [W, K] tile as in the kernel (adds a convert_layout the kernel does not have)",
+   "block_w": 64,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    22
+   ],
+   "bytes_read": 17842176.0,
+   "read_GBps": 234.88235719931956,
+   "pct_copy_bw": 13.40647647808223,
+   "median_us": 75.9621804410761,
+   "p10_us": 75.86908882314509,
+   "p90_us": 76.05527205900712,
+   "mean_us": 75.93471876599573,
+   "min_us": 75.68291100588712,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  },
+  {
+   "variant": "full",
+   "what": "the FC1 kernel itself (_gemm_kernel): also loads x, dots, SwiGLU, stores",
+   "block_w": 64,
+   "block_k": 128,
+   "num_warps": 4,
+   "num_stages": 3,
+   "grid": [
+    6,
+    22
+   ],
+   "bytes_read": 17866752.0,
+   "read_GBps": 303.68355337396315,
+   "pct_copy_bw": 17.33347052385704,
+   "median_us": 58.83345278826627,
+   "p10_us": 58.74036117033525,
+   "p90_us": 58.83345278826627,
+   "mean_us": 58.80412895571102,
+   "min_us": 58.6472749710083,
+   "n": 200,
+   "calls_per_replay": 11,
+   "l2_flush_between_replays": true
+  }
+ ]
+}
