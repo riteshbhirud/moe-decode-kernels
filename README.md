@@ -54,6 +54,72 @@ sbatch -p <partition> -A <account> --gres=gpu:<a100-80gb-gres-type>:1 scripts/cl
 | `tests/experimental/` | pytest suite (CPU interpreter and GPU) |
 | `scripts/` | CPU test runner, Slurm jobs, weight fetch, benchmark-only Frost patch |
 
+## Results
+
+Median time in microseconds for one MoE layer call (lower is better), on one A100-SXM4-80GB.
+Each value is the median of 200 CUDA-graph replays with the L2 cache flushed between replays,
+using synthetic weights and random routing. M is the number of tokens per step. Measured peak
+read bandwidth on this GPU is 1752 GB/s.
+
+Versions: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, FlashInfer 0.7.6.post1, driver 595.91.07.
+
+"Folded" means routing is computed inside FC1 and FC2 instead of in a separate kernel.
+
+### BF16
+
+The Triton kernels in this repo use their default configuration.
+
+**64 experts, N=1408, H=2048, top-6**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
+|---|---|---|---|---|---|---|
+| This repo | 97.6 | 143.0 | 238.9 | 373.1 | 521.6 | 658.1 |
+| This repo, folded | 105.1 | 147.8 | 241.7 | 383.0 | 544.8 | 712.4 |
+| vLLM Triton | 88.7 | 143.0 | 251.9 | 385.0 | 530.4 | 629.8 |
+| FlashInfer Frost | 75.4 | 132.1 | 242.3 | 463.9 | n/a | n/a |
+| FlashInfer Frost, patched | – | – | 232.8 | 403.5 | – | – |
+| FlashInfer cuDNN | 116.1 | 179.5 | 295.9 | 480.6 | 663.6 | 768.0 |
+
+**128 experts, N=768, H=2048, top-8**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
+|---|---|---|---|---|---|---|
+| This repo | 72.7 | 109.1 | 187.9 | 283.9 | 465.9 | 678.7 |
+| This repo, folded | 73.6 | 115.2 | 191.5 | 302.1 | 624.6 | 935.8 |
+| vLLM Triton | 69.6 | 106.8 | 196.1 | 284.7 | 456.7 | 627.2 |
+| FlashInfer Frost | 57.3 | 94.5 | 184.4 | 335.4 | n/a | n/a |
+| FlashInfer Frost, patched | – | – | 178.2 | 300.3 | – | – |
+| FlashInfer cuDNN | 105.0 | 155.9 | 250.6 | 443.9 | 732.4 | 859.4 |
+
+n/a: the backend does not support this M on A100. –: not run. The patched Frost rows use the
+benchmark-only patch in `scripts/patches/`.
+
+### W4A16
+
+The Triton kernels in this repo are autotuned for M=1 to 16. M=32 (*) uses the default
+configuration.
+
+**64 experts, N=1408, H=2048, top-6**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
+|---|---|---|---|---|---|---|
+| This repo | 72.6 | 116.6 | 197.9 | 297.5 | 407.3 | 741.9* |
+| This repo, folded | 72.6 | 116.6 | 199.7 | 312.3 | 458.1 | 896.8* |
+| vLLM Marlin | 56.8 | 68.9 | 100.7 | 142.6 | 186.5 | 218.1 |
+
+**128 experts, N=768, H=2048, top-8**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
+|---|---|---|---|---|---|---|
+| This repo | 56.5 | 91.2 | 160.4 | 234.0 | 349.1 | 774.8* |
+| This repo, folded | 56.5 | 91.1 | 161.4 | 263.1 | 510.5 | 1162.2* |
+| vLLM Marlin | 45.1 | 54.2 | 79.1 | 110.5 | 158.0 | 215.2 |
+
+vLLM Marlin is faster than this repo's W4A16 kernels at every M measured. Optimization of the
+W4A16 main loop is in progress.
+
+Raw data, including warm-cache and real-weight runs, is in `bench/results/gpu_day1/`.
+
 ## Status
 
 | Component | CPU-validated | GPU benchmarks |
