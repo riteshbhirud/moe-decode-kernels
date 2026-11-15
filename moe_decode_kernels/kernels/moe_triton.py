@@ -87,6 +87,17 @@ def _dot(a, b, DOT_F32: tl.constexpr, DOT_PRECISION: tl.constexpr):
 
 
 @triton.jit
+def _centred_weight(q, DTYPE: tl.constexpr):
+    # q in 0..15, OR-ed into the mantissa of 128.0, reads back as 128 + q; subtracting 136 gives
+    # q - 8 exactly. Small integers have zero low mantissa bits, so BF16 is the top half as is.
+    f = ((q << 16) | 0x43000000).to(tl.float32, bitcast=True) - 136.0
+    if DTYPE == tl.bfloat16:
+        return (f.to(tl.int32, bitcast=True) >> 16).to(tl.int16).to(tl.bfloat16, bitcast=True)
+    else:
+        return f.to(DTYPE)
+
+
+@triton.jit
 def _wtile(w_ptr, s_ptr, e, offs_w, wmask, k0, offs_k, kmask,
            stride_we, stride_wn, stride_wk, stride_se, stride_sn, stride_sg,
            xt, W4: tl.constexpr, GROUP: tl.constexpr, BLOCK_W: tl.constexpr,
@@ -99,10 +110,10 @@ def _wtile(w_ptr, s_ptr, e, offs_w, wmask, k0, offs_k, kmask,
                         mask=wmask[:, None], other=0)
         shifts = tl.arange(0, 8) * 4
         q = (words[:, :, None] >> shifts[None, None, :]) & 0xF
-        q = tl.reshape(q, (BLOCK_W, BLOCK_K)) - 8
+        w = _centred_weight(tl.reshape(q, (BLOCK_W, BLOCK_K)), xt.dtype)
         s = tl.load(s_ptr + e * stride_se + offs_w * stride_sn
                     + (k0 // GROUP) * stride_sg, mask=wmask, other=0.0)
-        part = _dot(q.to(xt.dtype), xt, DOT_F32, DOT_PRECISION)
+        part = _dot(w, xt, DOT_F32, DOT_PRECISION)
         return part * s.to(tl.float32)[:, None]
     else:
         w = tl.load(w_ptr + e * stride_we + offs_w[:, None] * stride_wn
