@@ -29,7 +29,7 @@ def loop_ops(ttgir: str) -> dict:
 
 def ptx_ops(ptx: str) -> dict:
     return {op: ptx.count(op) for op in (
-        "st.shared.b16", "cvt.rn.bf16.f32", "cvt.rn.f32.s32", "cp.async.cg.shared.global",
+        "st.shared::cta.b16", "cvt.rn.bf16.f32", "cvt.rn.f32.s32", "cp.async.cg.shared.global",
         "ldmatrix.sync", "mma.sync")}
 
 
