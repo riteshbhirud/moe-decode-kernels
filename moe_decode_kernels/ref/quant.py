@@ -81,5 +81,45 @@ def unpack_gptq(qweight: torch.Tensor) -> torch.Tensor:
     return _unpack_last(qweight.transpose(-1, -2))
 
 
+def _mma_order(device=None):
+    """Row and column, inside a 16x16 block, of nibble b of the word that lane l holds.
+
+    This is the A operand of mma.sync.m16n8k16: lane l has rows g, g + 8 and columns
+    2q, 2q + 1, 2q + 8, 2q + 9 (g = l // 4, q = l % 4), two BF16 values per register. Register r
+    takes nibble r for its low half and nibble r + 4 for its high half, so
+    (word >> 4r) & 0x000F000F gives both values of register r in place.
+    """
+    lane = torch.arange(32, device=device).unsqueeze(-1)
+    b = torch.arange(8, device=device).unsqueeze(0)
+    reg, high = b % 4, b // 4
+    row = lane // 4 + 8 * (reg % 2)
+    col = 2 * (lane % 4) + high + 8 * (reg // 2)
+    return row, col
+
+
+def pack_mma(q: torch.Tensor) -> torch.Tensor:
+    """[..., R, K] -> int32 [..., R/16, K/64, 32 lanes, 4 words], the same number of bytes.
+
+    The four words of a lane cover four consecutive 16-wide K blocks, so one 16-byte load gives a
+    lane its A operands for 64 K values.
+    """
+    *lead, r, k = q.shape
+    if r % 16 or k % 64:
+        raise ValueError(f"pack_mma needs rows % 16 == 0 and K % 64 == 0, got {r}, {k}")
+    row, col = _mma_order(q.device)
+    blocks = q.reshape(*lead, r // 16, 16, k // 64, 4, 16).movedim(-4, -2)
+    lanes = blocks[..., row, col]
+    return _pack_last(lanes).squeeze(-1).transpose(-1, -2).contiguous()
+
+
+def unpack_mma(words: torch.Tensor) -> torch.Tensor:
+    *lead, rb, kb, _, _ = words.shape
+    row, col = _mma_order(words.device)
+    lanes = _unpack_last(words.transpose(-1, -2).unsqueeze(-1))
+    blocks = torch.empty(*lead, rb, kb, 4, 16, 16, dtype=torch.uint8, device=words.device)
+    blocks[..., row, col] = lanes
+    return blocks.movedim(-2, -4).reshape(*lead, rb * 16, kb * 64)
+
+
 def gptq_scales(s: torch.Tensor) -> torch.Tensor:
     return s.transpose(-1, -2).contiguous()
