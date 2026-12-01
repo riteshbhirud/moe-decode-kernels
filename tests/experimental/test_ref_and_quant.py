@@ -127,3 +127,11 @@ def test_zero_group_and_error_bound():
 def test_rejects_non_group_multiple():
     with pytest.raises(ValueError):
         Q.quantize_rtn(torch.randn(4, 200))
+
+
+@pytest.mark.parametrize("groups", [6, 8, 11, 16])
+def test_pack_scales_mma_pads_rows_to_16_bytes(groups):
+    s = torch.rand(3, 32, groups).to(torch.bfloat16)
+    p = Q.pack_scales_mma(s)
+    assert p.shape[-1] % 8 == 0 and p.shape[-1] - groups < 8 and p.is_contiguous()
+    assert torch.equal(p[..., :groups], s)

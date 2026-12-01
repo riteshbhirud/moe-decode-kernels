@@ -121,5 +121,10 @@ def unpack_mma(words: torch.Tensor) -> torch.Tensor:
     return blocks.movedim(-2, -4).reshape(*lead, rb * 16, kb * 64)
 
 
+def pack_scales_mma(s: torch.Tensor) -> torch.Tensor:
+    """[..., R, G] -> [..., R, G rounded up to 8], so each row of scales is 16-byte aligned."""
+    return torch.nn.functional.pad(s, (0, -s.shape[-1] % 8), value=1.0).contiguous()
+
+
 def gptq_scales(s: torch.Tensor) -> torch.Tensor:
     return s.transpose(-1, -2).contiguous()
