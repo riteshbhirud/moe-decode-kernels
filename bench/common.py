@@ -64,7 +64,7 @@ def environment(include_gpu: bool = True) -> dict:
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "versions": {p: _ver(p) for p in (
-            "torch", "triton", "vllm", "flashinfer-python", "nvidia-cutlass-dsl",
+            "torch", "triton", "vllm", "humming-kernels", "flashinfer-python", "nvidia-cutlass-dsl",
             "nvidia-cudnn-cu12", "nvidia-cudnn-cu13", "numpy")},
         "git": {"repo": _git(REPO)},
         "config_dir": os.environ.get("MOE_DECODE_CONFIG_DIR", "<package default>"),
