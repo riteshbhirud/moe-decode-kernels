@@ -107,6 +107,7 @@ class CuteDecodeW4A16(Experts):
     priority = 20
     auto_select = False
     max_tokens = 16
+    tile = None  # (fc1, fc2) CuteCfg, or None for the tuned table
 
     @classmethod
     def supported_arch(cls):
@@ -129,9 +130,14 @@ class CuteDecodeW4A16(Experts):
         self.s13, self.s2 = (pack_scales_mma(s).to(device, torch.bfloat16)
                              for s in (q.s13, q.s2))
 
+    def set_tile(self, tile):
+        self.tile = tile
+
     def forward(self, x, topk_ids, topk_weights):
         from ..kernels.gemm_cute import moe_forward
-        return moe_forward(x, self.w13, self.s13, self.w2, self.s2, topk_ids, topk_weights)
+        fc1, fc2 = self.tile or (None, None)
+        return moe_forward(x, self.w13, self.s13, self.w2, self.s2, topk_ids, topk_weights,
+                           fc1=fc1, fc2=fc2)
 
 
 class _TorchRef(Experts):

@@ -76,6 +76,7 @@ class VllmTritonBF16(Experts):
 
 @register
 class VllmMarlinW4A16(Experts):
+    tile = None
     name = "vllm_marlin_w4a16"
     weight_format = "w4a16"
     priority = 500
@@ -111,7 +112,7 @@ class VllmMarlinW4A16(Experts):
         q = weights.quant
         assert q.group_size == 128
         E, N, H = weights.E, weights.N, weights.H
-        self._fn = fused_marlin_moe
+        self._fn, self.N = fused_marlin_moe, N
         self._qtype = scalar_types.uint4b8.id
 
         def repack(qint, size_k, size_n):
@@ -128,7 +129,47 @@ class VllmMarlinW4A16(Experts):
         self.s2 = marlin_moe_permute_scales(gptq_scales(q.s2).to(device), N, H, 128)
         _enter_vllm()
 
+    def set_tile(self, tile):
+        """None for vLLM's own choices, or {"block_m", "fc1", "fc2"}.
+
+        fc1 and fc2 are (thread_k, thread_n, blocks_per_sm) for vLLM's Marlin op, which vLLM
+        itself always leaves at (-1, -1, -1): automatic. The op rejects tiles it has no kernel for.
+        """
+        self.tile = tile
+
+    def _forward_tile(self, x, topk_ids, topk_weights, tile):
+        """vLLM's fused_marlin_moe with the block size and the GEMM tiles given."""
+        from vllm import _custom_ops as ops
+        from vllm.model_executor.layers.fused_moe.activation import (
+            ApplyMoEActivationConfig, MoEActivation, apply_moe_activation)
+        from vllm.model_executor.layers.fused_moe.moe_align_block_size import (
+            moe_align_block_size)
+        from vllm.model_executor.layers.quantization.utils.marlin_utils import (
+            get_marlin_workspace)
+        from vllm.scalar_type import scalar_types
+        (M, H), k, bm = x.shape, topk_ids.shape[1], tile["block_m"]
+        E, N, dev = self.w1.shape[0], self.N, x.device
+        al = moe_align_block_size(topk_ids, bm, E, None, ignore_invalid_experts=True)[:3]
+        ws, P = get_marlin_workspace(dev), M * k
+
+        def gemm(a, w, s, n_out, n_in, size_m, top_k, mul, t):
+            out = torch.empty(P, n_out, dtype=x.dtype, device=dev)
+            return ops.moe_wna16_marlin_gemm(
+                a, out, w, None, s, None, None, ws, *al, topk_weights, moe_block_size=bm,
+                top_k=top_k, mul_topk_weights=mul, b_q_type=scalar_types.uint4b8, size_m=size_m,
+                size_n=n_out, size_k=n_in, use_atomic_add=False, use_fp32_reduce=True,
+                is_zp_float=False, thread_k=t[0], thread_n=t[1], blocks_per_sm=t[2])
+
+        gate_up = gemm(x, self.w1, self.s1, 2 * N, H, M, k, False, tile["fc1"])
+        inter = torch.empty(P, N, dtype=x.dtype, device=dev)
+        apply_moe_activation(MoEActivation.SILU, inter, gate_up,
+                             activation_config=ApplyMoEActivationConfig())
+        y = gemm(inter, self.w2, self.s2, H, N, P, 1, True, tile["fc2"])
+        return torch.sum(y.view(M, k, H), dim=1, out=torch.empty_like(x))
+
     def forward(self, x, topk_ids, topk_weights):
+        if self.tile is not None:
+            return self._forward_tile(x, topk_ids, topk_weights.float(), self.tile)
         return _call_filtered(
             self._fn, hidden_states=x, w1=self.w1, w2=self.w2, bias1=None, bias2=None,
             w1_scale=self.s1, w2_scale=self.s2, topk_weights=topk_weights.float(),
@@ -197,13 +238,15 @@ class VllmHummingW4A16(Experts):
         for name, qint, s in (("w13", q.q13, q.s13), ("w2", q.q2, q.s2)):
             # Names and layout of vLLM's MoeWNA16 format: rows first, scales per row and group.
             for key, v in (("qweight", pack_kmajor(qint)), ("scales", s.contiguous())):
+                # A copy: vLLM's conversion below may write to these in place.
                 layer.register_parameter(f"{name}_{key}", torch.nn.Parameter(
-                    v.to(device), requires_grad=False))
+                    v.to(device, copy=True), requires_grad=False))
         convert_to_humming_moe_kernel_format(
             layer, weight_schema=_MoeWNA16HummingWeightSchema(4, q.group_size, False),
             input_schema=HummingInputSchema())
         self.layer, self.E = layer, weights.E
         self.ex = HummingIndexedExperts(mc, get_humming_moe_quant_config(layer))
+        self._stock = {"w13": self.ex.w13_tuning_config, "w2": self.ex.w2_tuning_config}
         try:
             from humming.ops import get_stream_k_locks_numel
         except ImportError:
@@ -211,6 +254,20 @@ class VllmHummingW4A16(Experts):
         else:  # newer builds need more locks than vLLM 0.35.0 allocates
             self.ex.locks = torch.zeros(get_stream_k_locks_numel(device), dtype=torch.int32,
                                         device=device)
+
+    def set_tile(self, tile):
+        """None for the package's heuristics, or {"fc1": config, "fc2": config}: one Humming tuning
+        config per GEMM, used for every M."""
+        import json
+        for name, key in (("w13", "fc1"), ("w2", "fc2")):
+            cfg = self._stock[name] if tile is None else [(0, 1 << 30, tile[key])]
+            setattr(self.ex, f"{name}_tuning_config", cfg)
+            setattr(self.ex, f"{name}_tuning_config_str", json.dumps(cfg))
+
+    def stock_tile(self, pairs):
+        """The tile the package's heuristics pick for this many (token, expert) pairs."""
+        return {key: next(c for lo, hi, c in self._stock[name] if lo < pairs <= hi)
+                for name, key in (("w13", "fc1"), ("w2", "fc2"))}
 
     def _workspaces(self, M, k):
         a, b, _ = self.ex._workspace_shapes(M, k, self._act)
