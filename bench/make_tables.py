@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""Regenerate every results table from the raw JSON in bench/results. Nothing is typed by hand.
+
+  python bench/make_tables.py            write bench/results/TABLES.md
+  python bench/make_tables.py --check    fail if TABLES.md differs from what the JSON gives
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent / "results"
+MS = (1, 2, 3, 4, 8, 16)
+# group label -> the bench_real labels it covers: what ships, and the best tile found by tuning
+GROUPS = [("CuTe", "cute", "tuned"), ("Triton", "triton", "stock"),
+          ("Marlin", "marlin", "stock"), ("Marlin, best", "marlin", "best"),
+          ("Humming 0.1.20", "humming", "stock"), ("Humming 0.1.20, best", "humming", "best"),
+          ("Humming main", "humming_main", "stock"), ("Humming main, best", "humming_main", "best")]
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def table(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    return "\n".join(out + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
+
+
+def source(*files):
+    """GPU, commit, job and file of each input."""
+    out = []
+    for f in files:
+        e = load(f)["env"]
+        g = e["git"]["repo"]
+        hum = e["versions"].get("humming-kernels")
+        out.append(f"`{Path(f).relative_to(ROOT)}` (job {e['slurm_job_id']}, commit "
+                   f"{g['head'][:7]}{' plus uncommitted changes' if g['dirty'] else ''}, "
+                   f"{e['gpu']['name']}{f', humming-kernels {hum}' if hum else ''})")
+    return "Source: " + "; ".join(out) + "."
+
+
+def real_rows(files, routing):
+    """{(label, config, M): {layer: [us per step]}}"""
+    out = {}
+    for f in files:
+        for r in load(f)["rows"]:
+            if r.get("status") == "ok" and r["routing"] == routing:
+                out.setdefault((r["backend"], r["config"], r["M"]), {})[r["layer"]] = r["us"]
+    return out
+
+
+def pooled(by_layer):
+    return statistics.median(v for us in by_layer.values() for v in us)
+
+
+def pick(rows, label, kind, M):
+    """(config, {layer: us}) for one column. "best" is the fastest of stock and the tuned tiles on
+    the evaluation steps themselves, which favours the baseline."""
+    cands = {c: v for (b, c, m), v in rows.items() if b == label and m == M}
+    if kind != "best":
+        cands = {c: v for c, v in cands.items() if c == label}
+    n = max((len(v) for v in cands.values()), default=0)
+    cands = {c: v for c, v in cands.items() if len(v) == n}
+    return min(cands.items(), key=lambda kv: pooled(kv[1])) if cands else None
+
+
+def paired(cute, other):
+    """Median over steps of cute time / other time, matched step by step."""
+    return statistics.median(a / b for lay in cute for a, b in zip(cute[lay], other[lay]))
+
+
+def real_tables(d, out):
+    files = [p for p in (d / "real_eval.json", d / "real_eval_humming_main.json") if p.exists()]
+    if not files:
+        return
+    layers = sorted({r["layer"] for f in files for r in load(f)["rows"]})
+    steps = max(len(r["us"]) for f in files for r in load(f)["rows"] if "us" in r)
+    for routing, title in (("real", "Primary result: real weights, real hidden states, real routing"),
+                           ("random", "Control: real weights and hidden states, random routing")):
+        rows = real_rows(files, routing)
+        if not rows:
+            continue
+        body, wins, losses = [], [], []
+        for M in MS:
+            sel = [(g, pick(rows, label, kind, M)) for g, label, kind in GROUPS]
+            got = dict(sel)
+            if not got["CuTe"]:
+                continue
+            cute = got["CuTe"][1]
+            base = {g: p for g, p in sel if p and g not in ("CuTe", "Triton")}
+            best = min(base, key=lambda g: pooled(base[g][1]))
+            ratio = paired(cute, base[best][1])
+            body.append([M, *[f"{pooled(p[1]):.1f}" if p else "-" for _, p in sel], best,
+                         f"{100 * (ratio - 1):+.1f}%"])
+            for g, p in base.items():
+                for lay in layers:
+                    r = paired({lay: cute[lay]}, {lay: p[1][lay]})
+                    (losses if r >= 1 else wins).append((M, lay, g, r, statistics.median(cute[lay]),
+                                                         statistics.median(p[1][lay])))
+        out += [f"## {title}", "",
+                f"DeepSeek-V2-Lite routed experts, shape E64 N1408 H2048 k6, W4A16, cold L2. Median "
+                f"microseconds over {len(layers)} layers ({', '.join(map(str, layers))}) x {steps} "
+                f"decode steps of held-out text. Weights: real. Routing: {routing}. "
+                "\"Best\" is the fastest of the stock tile and three tuned tiles, chosen on these "
+                "same steps, which favours the baseline. The last column compares step by step; "
+                "negative means CuTe is faster.", "",
+                table(["M", *[g for g, _, _ in GROUPS], "Fastest baseline", "CuTe vs fastest"], body),
+                "", source(*files), "",
+                f"### Where a baseline matches or beats CuTe ({routing} routing)", ""]
+        out += ([table(["M", "Layer", "Baseline", "CuTe us", "Baseline us", "CuTe vs baseline"],
+                       [[m, lay, g, f"{c:.1f}", f"{b:.1f}", f"{100 * (r - 1):+.1f}%"]
+                        for m, lay, g, r, c, b in sorted(losses)])] if losses else
+                [f"None, in {len(wins)} comparisons (M x layer x baseline)."]) + [""]
+        if routing == "real":
+            body = []
+            for lay in layers:
+                for M in MS:
+                    cells = []
+                    for g, label, kind in GROUPS:
+                        p = pick(rows, label, kind, M)
+                        cells.append(f"{statistics.median(p[1][lay]):.1f}" if p else "-")
+                    body.append([lay, M, *cells])
+            out += ["### Per layer, median us, real routing", "",
+                    table(["Layer", "M", *[g for g, _, _ in GROUPS]], body), "", source(*files), ""]
+    bad = [r for f in files for r in load(f)["rows"] if r.get("status") != "ok"]
+    out += [f"Rows that failed or were rejected: {len(bad)}."] + [
+        f"- layer {r['layer']} {r['routing']} M={r['M']} {r['config']}: {r['status']} "
+        f"{str(r.get('error', r.get('rel_err_max')))[:160]}" for r in bad if "M" in r] + [""]
+
+
+def routing_table(d, out):
+    f = d / "routing_stats.json"
+    if not f.exists():
+        return
+    j = load(f)
+    body = []
+    for r in j["random"]:
+        M = r["M"]
+        rows = [s for s in j["rows"] if s["M"] == M and s["split"] == "eval"]
+        seq = [s["real_M_sequences"]["mean"] for s in rows]
+        con = [s["real_consecutive_tokens"]["mean"] for s in rows]
+        body.append([M, M * j["k"], f"{statistics.mean(seq):.2f}", f"{min(seq):.2f}-{max(seq):.2f}",
+                     f"{statistics.mean(con):.2f}", f"{r['distinct']['mean']:.2f}"])
+    out += ["## Distinct experts per step", "",
+            f"DeepSeek-V2-Lite, all {len(rows)} MoE layers, {j['args']['draws']} steps each, held-out "
+            "WikiText-2 text. \"M sequences\" takes one token from each of M documents, as "
+            "batched decode does. \"Consecutive\" takes M neighbouring tokens of one document.", "",
+            table(["M", "(token, expert) pairs", "Real, M sequences", "Range over layers",
+                   "Real, consecutive tokens", "Uniform random"], body), "", source(f), ""]
+
+
+def tuning_table(d, out):
+    files = sorted(d.glob("real_tune_*.json"))
+    if not files:
+        return
+    body = []
+    for f in files:
+        for r in load(f)["rows"]:
+            stock = r["stock"].get("us") if r["stock"] else None
+            tile = json.dumps(r["top"][0]["tile"], sort_keys=True)
+            if "humming" in f.name and r["top"][0]["tile"]:
+                keep = ("block_shape", "warp_shape", "num_stages", "num_ctas_per_sm", "use_stream_k")
+                tile = json.dumps({p: {a: c[a] for a in keep if a in c}
+                                   for p, c in r["top"][0]["tile"].items()})
+            body.append([f.stem.replace("real_tune_", ""), r["M"], r["tried"], r["failed"],
+                         "yes" if r["hit_time_limit"] else "no",
+                         f"{stock:.1f}" if stock else "-", f"{r['top'][0]['final_us']:.1f}",
+                         f"`{tile}`"])
+    out += ["## Tile search (tuning split only)", "",
+            "Layer 13, WikiText-2 validation documents, whole-layer time, real weights and routing. "
+            "\"Failed\" counts tiles the backend rejected. Stock and best were timed on different "
+            "steps of the tuning split.", "",
+            table(["Backend", "M", "Tiles tried", "Failed", "Hit time limit", "Stock us", "Best us",
+                   "Best tile"], body), "", source(*files), ""]
+
+
+def model_tables(d, out):
+    f = d / "model_correct.json"
+    if f.exists():
+        j = load(f)
+        kinds = {}
+        for r in j["layer_rows"]:
+            kinds.setdefault((r["what"], r["a"], r["b"]), []).append(r)
+        what = {"quantization": "INT4 quantization only", "kernel": "Kernel error only",
+                "total": "Both", "hf_bf16_rounding": "Rounding in HF's own BF16 layer"}
+        body = [[what[k[0]], k[1], k[2],
+                 f"{statistics.median(r['rel_err_routed'] for r in v):.2e}",
+                 f"{max(r['rel_err_routed'] for r in v):.2e}",
+                 f"{statistics.median(r['rel_err_with_shared_experts'] for r in v):.2e}",
+                 f"{max(r['worst_token_rel_err_routed'] for r in v):.2e}"]
+                for k, v in sorted(kinds.items(), key=lambda kv: list(what).index(kv[0][0]))]
+        n = len({r["layer"] for r in j["layer_rows"]})
+        out += ["## Layer output error in the real model", "",
+                f"Relative L2 error of the routed-expert output, {n} MoE layers, "
+                f"{j['layer_tokens']} tokens, each layer fed the unmodified model's hidden states. "
+                "Weights and routing: real. `int4_dequant_fp32_math` is the reference: the same INT4 "
+                "integers and scales, dequantized, in FP32 arithmetic.", "",
+                table(["What differs", "Output", "Compared with", "Median over layers", "Worst layer",
+                       "Median, with shared experts added", "Worst single token"], body), "",
+                source(f), "", "## Whole model: perplexity and logits", "",
+                f"All {n} MoE layers replaced at once. {j['predicted_tokens']} predicted tokens of "
+                "held-out WikiText-2.", "",
+                table(["Routed experts", "Perplexity"],
+                      [[k, f"{v:.4f}"] for k, v in j["perplexity"].items()]), "",
+                table(["Model", "Compared with", "Mean KL", "Top-1 agreement", "Change in NLL",
+                       "Std. error", "Largest log-prob change"],
+                      [[r["a"], r["b"], f"{r['mean_kl']:.2e}", f"{100 * r['top1_agreement']:.2f}%",
+                        f"{r['delta_nll']:+.5f}", f"{r['delta_nll_stderr']:.5f}",
+                        f"{r['max_abs_logprob_diff']:.2f}"] for r in j["model_rows"]]), "",
+                source(f), ""]
+    f = d / "model_speed.json"
+    if f.exists():
+        j = load(f)
+        hf = next(r for r in j["rows"] if r["backend"] == "hf_bf16")
+        out += ["## Batch-1 decode in the Hugging Face model", "",
+                "**Hugging Face eager model, not vLLM end to end.** Only the routed experts are "
+                "swapped. HF's own layer is a Python loop over experts, so compare with "
+                "`triton_bf16` and `vllm_triton_bf16`, which run the same BF16 weights in "
+                "compiled kernels, before crediting the W4A16 format.", "",
+                table(["Routed experts", "Tokens/s", "ms per token", "p10-p90 ms", "vs HF BF16",
+                       "Routed experts, ms per token (with syncs)"],
+                      [[r["backend"], f"{r['tokens_per_s']:.1f}", f"{r['ms_per_token']:.2f}",
+                        f"{r['p10_ms']:.2f}-{r['p90_ms']:.2f}",
+                        f"{hf['ms_per_token'] / r['ms_per_token']:.2f}x",
+                        f"{r['experts_ms_per_token_synced']:.2f}"] for r in j["rows"]]), "",
+                source(f), ""]
+
+
+def grid(files, fmt, cols, key=lambda r: r["backend"], ms=(1, 2, 4, 8, 16)):
+    cells = {}
+    for f in files:
+        for r in load(f)["rows"]:
+            if r.get("status") == "ok" and r.get("cache", "cold") == "cold" and r.get(
+                    "fmt", fmt) == fmt:
+                cells[r["shape"], key(r), r["M"]] = r["median_us"]
+    res = {}
+    for shape in sorted({c[0] for c in cells}, key=lambda s: int(s.split("_")[0][1:])):
+        res[shape] = table(["Backend", *[f"M={m}" for m in ms]], [
+            [label, *[f"{cells[shape, b, m]:.1f}" if (shape, b, m) in cells else "-" for m in ms]]
+            for label, b in cols])
+    return res
+
+
+def synthetic_tables(d2, d1, out):
+    a, b = d2 / "synthetic_layer_3453171.json", d2 / "synthetic_layer_humming_main_3453171.json"
+    out += ["# Synthetic controls", "",
+            "**Synthetic weights, Gaussian inputs and random routing. Controls only, not the primary "
+            "result.** CuTe was tuned on the same routing seed these runs use; the baselines are "
+            "stock.", "", "## W4A16 layer, synthetic (us)", ""]
+    main = load(b)
+    for r in main["rows"]:
+        r["backend"] += "_main"
+    merged = load(a)["rows"] + main["rows"]
+    cells = {(r["shape"], r["backend"], r["M"]): r["median_us"] for r in merged
+             if r["status"] == "ok"}
+    cols = [("CuTe", "cute_decode_w4a16"), ("Triton", "triton_decode_w4a16"),
+            ("Triton, folded routing", "triton_decode_w4a16_fold"),
+            ("Marlin", "vllm_marlin_w4a16"), ("Humming 0.1.20", "vllm_humming_w4a16"),
+            ("Humming main", "vllm_humming_w4a16_main")]
+    ms = (1, 2, 4, 8, 16)
+    for shape in ("E64_N1408_H2048_k6", "E128_N768_H2048_k8"):
+        out += [f"**{shape}**", "", table(["Backend", *[f"M={m}" for m in ms]], [
+            [lab, *[f"{cells[shape, k, m]:.1f}" for m in ms]] for lab, k in cols]), ""]
+    out += [source(a, b), "", "## FC1 alone, synthetic (us, stage / GEMM launch)", ""]
+    a, b = d2 / "synthetic_fc1_3453171.json", d2 / "synthetic_fc1_humming_main_3453171.json"
+    cells = {}
+    for f, tag in ((a, ""), (b, "_main")):
+        for r in load(f)["rows"]:
+            cells[r["shape"], r["backend"] + tag, r["M"]] = (
+                f"{r['stage']['median_us']:.1f} / {r['gemm']['median_us']:.1f}")
+    for shape in ("E64_N1408_H2048_k6", "E128_N768_H2048_k8"):
+        out += [f"**{shape}**", "", table(["Backend", *[f"M={m}" for m in ms]], [
+            [lab, *[cells[shape, k, m] for m in ms]] for lab, k in (
+                ("CuTe", "cute"), ("Triton", "triton"), ("Marlin", "marlin"),
+                ("Humming 0.1.20", "humming"), ("Humming main", "humming_main"))]), ""]
+    out += [source(a, b), ""]
+    # The README tables, from the files the README was written from.
+    ms = (1, 2, 4, 8, 16, 32)
+    f, fp = d1 / "bench_moe_bf16.json", d1 / "bench_moe_frost_patched.json"
+    out += ["## README tables: BF16, synthetic (us)", ""]
+    for shape, t in grid([f, fp], "bf16", [
+            ("This repo", "triton_decode_bf16"), ("This repo, folded", "triton_decode_bf16_fold"),
+            ("vLLM Triton", "vllm_triton_bf16"), ("FlashInfer Frost", "flashinfer_frost_bf16"),
+            ("FlashInfer Frost, patched", "flashinfer_frost_bf16[patched]"),
+            ("FlashInfer cuDNN", "flashinfer_cudnn_bf16")], ms=ms).items():
+        out += [f"**{shape}**", "", t, ""]
+    out += [source(f, fp), "", "## README tables: W4A16, synthetic (us)", "",
+            "M=32 for this repo comes from the untuned run, as in the README.", ""]
+    f, fu = d1 / "bench_moe_w4a16_tuned.json", d1 / "bench_moe_w4a16_untuned.json"
+    cells = {}
+    for path, want in ((f, lambda r: True),
+                       (fu, lambda r: r["M"] == 32 and r["backend"].startswith("triton"))):
+        for r in load(path)["rows"]:
+            if r.get("status") == "ok" and r["cache"] == "cold" and want(r):
+                cells[r["shape"], r["backend"], r["M"]] = r["median_us"]
+    for shape in ("E64_N1408_H2048_k6", "E128_N768_H2048_k8"):
+        out += [f"**{shape}**", "", table(["Backend", *[f"M={m}" for m in ms]], [
+            [lab, *[f"{cells[shape, b, m]:.1f}" for m in ms]] for lab, b in (
+                ("This repo", "triton_decode_w4a16"),
+                ("This repo, folded", "triton_decode_w4a16_fold"),
+                ("vLLM Marlin", "vllm_marlin_w4a16"))]), ""]
+    bw = load(d1 / "copy_bw.json")
+    out += [source(f, fu), "", f"Measured peak read bandwidth: {bw['peak_measured_gbps']:.0f} GB/s. "
+            + source(d1 / "copy_bw.json"), ""]
+
+
+def byte_table(out):
+    """design.md section 1. Computed from the shapes, not measured."""
+    rows = []
+    for name, N, H, k in (("E64 N1408 H2048 k6", 1408, 2048, 6), ("E128 N768 H2048 k8", 768, 2048, 8)):
+        n = 3 * N * H
+        bf, q = 2 * n, n / 2 + n / 128 * 2
+        rows.append([name, f"{n:,}", f"{bf / 1e6:.2f} MB", f"{q / 1e6:.2f} MB",
+                     f"{k * bf / 1e6:.1f} / {k * q / 1e6:.1f} MB"])
+    out += ["# Computed, not measured", "", "## Weight bytes per expert (design.md section 1)", "",
+            table(["Shape", "Weights per expert", "BF16", "INT4 g128 + scales",
+                   "M=1 (k experts), BF16 / INT4"], rows), ""]
+
+
+def build(root=ROOT) -> str:
+    d1, d2 = root / "gpu_day1", root / "gpu_day2"
+    out = ["# Results", "",
+           "Generated by `bench/make_tables.py` from the JSON in this folder. Do not edit.", ""]
+    if any(d2.glob("real_*.json")) or any(d2.glob("model_*.json")):
+        out += ["# Real model: DeepSeek-V2-Lite", ""]
+    real_tables(d2, out)
+    routing_table(d2, out)
+    tuning_table(d2, out)
+    model_tables(d2, out)
+    synthetic_tables(d2, d1, out)
+    byte_table(out)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    path, text = ROOT / "TABLES.md", build()
+    if args.check:
+        if not path.exists() or path.read_text() != text:
+            print(f"{path} does not match the JSON; run bench/make_tables.py", file=sys.stderr)
+            return 1
+        return 0
+    path.write_text(text)
+    print(f"wrote {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
