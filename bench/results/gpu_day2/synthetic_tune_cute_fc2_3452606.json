@@ -1,0 +1,4186 @@
+{
+ "kind": "tune_cute",
+ "env": {
+  "timestamp_utc": "2026-12-20T10:44:23.597166+00:00",
+  "host": "uri-gpu003",
+  "slurm_job_id": "3452606",
+  "argv": [
+   "bench/tune_cute.py",
+   "--gemms",
+   "fc2",
+   "--ahead",
+   "1",
+   "2",
+   "4",
+   "6",
+   "--out",
+   "$MOE_DECODE_OUT/exp/tune2/tune_fc2.json"
+  ],
+  "python": "3.12.13",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "versions": {
+   "torch": "2.14.0",
+   "triton": "3.8.0",
+   "vllm": "0.35.0",
+   "humming-kernels": "0.1.20",
+   "flashinfer-python": "0.7.6.post1",
+   "nvidia-cutlass-dsl": "4.8.0",
+   "nvidia-cudnn-cu12": null,
+   "nvidia-cudnn-cu13": "9.24.0.43",
+   "numpy": "2.4.6"
+  },
+  "git": {
+   "repo": {
+    "path": "$REPO",
+    "head": "8eb4580440cf3182c741a52fa3e286c23084eff9",
+    "dirty": true
+   }
+  },
+  "config_dir": "<package default>",
+  "torch_cuda": "13.0",
+  "gpu": {
+   "name": "NVIDIA A100-SXM4-80GB",
+   "cc": "8.0",
+   "sm_count": 108,
+   "total_mem_gb": 79.25,
+   "l2_bytes": 41943040,
+   "form_factor": "SXM",
+   "driver_version": "595.91.07",
+   "driver_cuda_version": "13.2",
+   "nvidia_smi": "NVIDIA A100-SXM4-80GB, 595.91.07, 1410 MHz, 1593 MHz, 500.00 W, Enabled"
+  }
+ },
+ "args": {
+  "shapes": [
+   "E64_N1408_H2048_k6",
+   "E128_N768_H2048_k8"
+  ],
+  "gemms": [
+   "fc2"
+  ],
+  "M": [
+   1,
+   2,
+   4,
+   8,
+   16
+  ],
+  "warps": [
+   1,
+   2,
+   4
+  ],
+  "ahead": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "tokens": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "replays": 40,
+  "final_replays": 200,
+  "routings": 3,
+  "out": "$MOE_DECODE_OUT/exp/tune2/tune_fc2.json"
+ },
+ "best": {
+  "E64_N1408_H2048_k6/fc2/M1": {
+   "warps": 4,
+   "ahead": 4,
+   "tokens": 1,
+   "us": 11.929599940776825
+  },
+  "E64_N1408_H2048_k6/fc2/M2": {
+   "warps": 1,
+   "ahead": 4,
+   "tokens": 2,
+   "us": 15.803733468055725
+  },
+  "E64_N1408_H2048_k6/fc2/M4": {
+   "warps": 4,
+   "ahead": 1,
+   "tokens": 4,
+   "us": 24.456533292929333
+  },
+  "E64_N1408_H2048_k6/fc2/M8": {
+   "warps": 1,
+   "ahead": 1,
+   "tokens": 4,
+   "us": 39.714133739471436
+  },
+  "E64_N1408_H2048_k6/fc2/M16": {
+   "warps": 4,
+   "ahead": 2,
+   "tokens": 4,
+   "us": 56.55893484751383
+  },
+  "E128_N768_H2048_k8/fc2/M1": {
+   "warps": 1,
+   "ahead": 4,
+   "tokens": 1,
+   "us": 10.113579991423054
+  },
+  "E128_N768_H2048_k8/fc2/M2": {
+   "warps": 4,
+   "ahead": 1,
+   "tokens": 2,
+   "us": 12.035160153000442
+  },
+  "E128_N768_H2048_k8/fc2/M4": {
+   "warps": 1,
+   "ahead": 1,
+   "tokens": 4,
+   "us": 19.089382371784726
+  },
+  "E128_N768_H2048_k8/fc2/M8": {
+   "warps": 1,
+   "ahead": 1,
+   "tokens": 4,
+   "us": 31.49116112862104
+  },
+  "E128_N768_H2048_k8/fc2/M16": {
+   "warps": 4,
+   "ahead": 2,
+   "tokens": 4,
+   "us": 50.42883937741504
+  }
+ },
+ "rows": [
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 18.756266434987385,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 16.657066841920216,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 12.56106694539388,
+   "final_us": 12.59520004192988
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 13.644799590110779,
+   "final_us": 13.670399785041809
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 18.943999707698822,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 17.64693359533946,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 13.89226665099462,
+   "final_us": 13.934933642546335
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 14.250666399796804,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 18.432000279426575,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 16.810666521390278,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 11.929599940776825,
+   "final_us": 11.929599940776825
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 11.963733534018198,
+   "final_us": 11.963733534018198
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 20.957866311073303,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 21.043199797471363,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 21.879466374715168,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 21.469866732756298,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 23.62880011399587,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 21.171200027068455,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 21.45279993613561,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 20.676266650358837,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 23.62880011399587,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 21.990400056044262,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 21.708800395329792,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 20.74453334013621,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 16.042666633923847,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 15.957333644231161,
+   "final_us": 15.974400440851847
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 15.786666671435038,
+   "final_us": 15.803733468055725
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 16.281599799791973,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 17.203199863433838,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 16.12800012032191,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 16.50346666574478,
+   "final_us": 16.69119993845622
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 16.230399906635284,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 17.083733280499775,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 15.957333644231161,
+   "final_us": 15.991467237472534
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 15.889066457748413,
+   "final_us": 15.889066457748413
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 16.27306640148163,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 34.82453376054764,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 35.362133383750916,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 37.990400195121765,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 37.46986587842306,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 40.866133073965706,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 36.198400457700096,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 34.29546654224396,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 33.32266708215078,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 35.25973359743754,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 32.537599404652916,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 33.74933302402496,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 32.708266377449036,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 28.125867247581482,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 28.782933950424194,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 30.762667457262676,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 29.986133178075153,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 30.037333567937214,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 29.064534107844036,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 31.249067187309265,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 29.75573241710663,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 27.682132522265118,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 26.871466636657715,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 28.620799382527668,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 29.738666613896687,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 25.600000222524006,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 25.992533564567566,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 29.11573350429535,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 27.963732679684956,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 24.55040067434311,
+   "final_us": 24.575999875863392
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 24.951467166344326,
+   "final_us": 24.99413291613261
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 27.238400280475616,
+   "final_us": 27.238399783770245
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 27.946666876475017,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 24.456533292929333,
+   "final_us": 24.456533292929333
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 24.86613343159358,
+   "final_us": 24.90026702483495
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 26.55573363105456,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 28.458666801452637,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 54.920533299446106,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 53.72586647669474,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 56.85759981473287,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 56.77226583162943,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 62.91626691818237,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 53.00906697909037,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 51.908264557520546,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 50.286934773127236,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 60.706132650375366,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 51.959467927614845,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 50.61973333358765,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 49.561598896980286,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 46.77973290284475,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 44.19413308302561,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 47.4453330039978,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 48.06826710700989,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 49.467734495798744,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 44.72319930791855,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 44.46719984213511,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 45.192533234755196,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 48.21333289146423,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 45.235200226306915,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 43.28106641769409,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 44.731733202934265,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 39.714133739471436,
+   "final_us": 39.714133739471436
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 40.20053346951803,
+   "final_us": 40.22613366444906
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 44.868266582489014,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 44.509865840276085,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 40.22613267103831,
+   "final_us": 40.22613267103831
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 40.243199467659,
+   "final_us": 40.27733306090037
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 41.51466687520345,
+   "final_us": 41.56586726506551
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 42.504532635211945,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 42.01813340187073,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 42.939733465512596,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 40.68693369626999,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 43.04213225841522,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 53.93066704273224,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 53.077333172162376,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 51.26826564470927,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 48.810665806134544,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 44.21973327795664,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 48.938666780789696,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 46.958933770656586,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 47.2490668296814,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 45.11573314666748,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 50.39786696434021,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 48.31573267777761,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 48.034134010473885,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 91.10186696052551,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 91.09333356221516,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 95.23199995358785,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 99.12319978078206,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 95.18080055713654,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 87.38133311271667,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 88.52480053901672,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 83.53280027707417,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 95.5733338991801,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 85.95626552899678,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 80.6656002998352,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 76.14293495814006,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 68.11306675275166,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 69.58933273951213,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 71.3642676671346,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 70.0927992661794,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 74.71786538759868,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 69.41013137499492,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 67.66933401425679,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 66.74773494402568,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 72.84053365389506,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 69.0773328145345,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 65.41653275489807,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 65.61280091603597,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 60.10026733080546,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 58.88000130653381,
+   "final_us": 58.9141329129537
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 61.03893518447876,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 64.72533146540324,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 61.63626511891683,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 61.730132500330605,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 59.306667248408,
+   "final_us": 59.306667248408
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 63.23200066884359,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 57.17333356539408,
+   "final_us": 57.17333356539408
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 56.52480125427246,
+   "final_us": 56.55893484751383
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 60.074666142463684,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 61.36320034662882,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 79.49653466542561,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 78.06293567021687,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 75.33226609230042,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 71.04853391647339,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 64.69973425070445,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 72.51626650492351,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 69.05173261960347,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 67.15733408927917,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 56.77226781845093,
+   "final_us": 56.81493481000265
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 67.14026729265849,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 66.61120057106018,
+   "final_us": null
+  },
+  {
+   "shape": "E64_N1408_H2048_k6",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 66.61119858423869,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 11.023802521788042,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 10.366419951121012,
+   "final_us": 10.404345429973837
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 10.113579991423054,
+   "final_us": 10.113579991423054
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 11.731753010808687,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 13.470024606327952,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 10.410666465759277,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 10.265283746483886,
+   "final_us": 10.277925818054765
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 11.207111455776074,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 11.327210031909708,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 10.575012292390987,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 10.265283746483886,
+   "final_us": 10.290567889625644
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 1,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 11.264000041985218,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 13.969382754078618,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 14.614123621104676,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 14.708938422026458,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 16.592592736821118,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 14.399209876119356,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 13.906172764154128,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 14.475061569684817,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 16.263901083557695,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 14.487703641255697,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 14.335999886194864,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 14.392888840333915,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 16.55466652210848,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 12.09837051085484,
+   "final_us": 12.09837051085484
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 12.243753230130231,
+   "final_us": 12.26271633748655
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 13.248790193487096,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 15.884641879870566,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 12.439703867759235,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 12.08572843928396,
+   "final_us": 12.11101221449581
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 13.286715856304875,
+   "final_us": 13.286716040269829
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 15.404247207406128,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 12.028839301179957,
+   "final_us": 12.035160153000442
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 12.351209734692986,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 13.552197335678855,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 2,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 15.385284100049809,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 22.4900738692578,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 24.25995064370426,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 23.065284446433736,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 23.330765741842765,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 24.177777914353356,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 23.842765225304493,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 22.93886446658476,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 23.463506757477187,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 22.888296916161057,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 23.91861691886996,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 22.71130865002856,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 23.16641954728115,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 19.386468846120952,
+   "final_us": 19.348542631408318
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 21.63041962517632,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 21.352295890266515,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 24.70874124103122,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 20.36622240219587,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 21.984394685721693,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 21.40918521233547,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 21.6430616967472,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 21.617777553605446,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 21.497678609541907,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 21.428147951761883,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 21.383901437123615,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 19.07041926442841,
+   "final_us": 19.089382371784726
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 23.60256807303723,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 23.634173251964427,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 26.661925845676,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 19.696197392028054,
+   "final_us": 19.72780257095525
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 23.115851996857444,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 23.204346497853596,
+   "final_us": 23.223308869350102
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 25.814913673165403,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 19.22844442320459,
+   "final_us": 19.241086494775463
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 22.502715940828676,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 22.09185192614426,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 4,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 21.548246895825418,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 36.990420317944185,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 38.387358924488964,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 37.00938268944069,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 37.80582657566777,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 41.11170474393868,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 37.26854368492409,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 36.45313521962107,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 37.4202463361952,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 40.252049028137584,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 37.57195045918594,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 36.14972770949941,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 35.985382618727506,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 32.723752804744386,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 34.57580230854176,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 35.182617328785085,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 38.86143219323805,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 35.757827170101216,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 33.69718569296378,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 34.03219691029302,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 35.675654808680214,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 32.37609877998446,
+   "final_us": 32.36977774419902
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 32.48987668826256,
+   "final_us": 32.47723388083187
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 33.81728316530769,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 38.109234821649245,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 31.478519057050164,
+   "final_us": 31.49116112862104
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 33.89945663051841,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 36.52898838490616,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 41.12434534378993,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 34.03219764615283,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 33.86153078373568,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 35.61876585454117,
+   "final_us": 35.63772896189749
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 38.70972733438751,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 34.544197865474366,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 32.17382710657002,
+   "final_us": 32.19911124971178
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 35.22686421135325,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 38.444246038978484,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 36.83239589502782,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 36.36464219034454,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 40.98528402822989,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 44.72098821475182,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 36.46577802705176,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 37.27486472070953,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 39.86014848873939,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 44.613530606399344,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 32.93234551394428,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 35.41017314534128,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 40.40375167940869,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 8,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 43.21027096406913,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 65.13145823537567,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 64.80276437453281,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 63.78508644339479,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 67.20474031236436,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 66.496788719554,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 60.2832591092145,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 59.79022126138946,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 63.78508497167517,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 1
+   },
+   "us": 71.351307409781,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 1
+   },
+   "us": 58.05827070165564,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 1
+   },
+   "us": 58.330073768709916,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 1
+   },
+   "us": 58.55762958526611,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 54.48691491727476,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 54.4489872308425,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 55.84592583738728,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 59.442568708349164,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 57.1227647640087,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 52.68543149218147,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 54.878814720813146,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 61.370468433992365,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 2
+   },
+   "us": 51.73096244717821,
+   "final_us": 51.68671519668013
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 2
+   },
+   "us": 52.596936991185316,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 2
+   },
+   "us": 52.995160773948385,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 2
+   },
+   "us": 59.8597526550293,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 52.49580189033791,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 52.23664236657413,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 55.6057279492602,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 60.97856715873436,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 52.29985125270891,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 50.83970376002935,
+   "final_us": 50.83338272424391
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 54.21511037850086,
+   "final_us": 54.246715557428054
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 61.69283978733015,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 4
+   },
+   "us": 50.599505871902274,
+   "final_us": 50.59318630783647
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 4
+   },
+   "us": 50.40987627005871,
+   "final_us": 50.42883937741504
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 4
+   },
+   "us": 53.570369143544895,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 4
+   },
+   "us": 58.9116053816713,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 61.806616959748446,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 60.257974966072744,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 64.05688803872944,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 1,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 74.47387554027416,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 57.71061814861533,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 58.19101245314986,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 60.150517357720275,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 2,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 70.6812835034029,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 1,
+    "tokens": 8
+   },
+   "us": 52.50212439784298,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 2,
+    "tokens": 8
+   },
+   "us": 54.385776872988096,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 4,
+    "tokens": 8
+   },
+   "us": 60.371753610210654,
+   "final_us": null
+  },
+  {
+   "shape": "E128_N768_H2048_k8",
+   "what": "fc2",
+   "M": 16,
+   "cfg": {
+    "warps": 4,
+    "ahead": 6,
+    "tokens": 8
+   },
+   "us": 67.71674126754573,
+   "final_us": null
+  }
+ ]
+}
