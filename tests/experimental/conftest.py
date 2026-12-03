@@ -46,3 +46,23 @@ def assert_close(out: torch.Tensor, ref: torch.Tensor, dtype: torch.dtype, what=
 @pytest.fixture
 def device():
     return DEVICE
+
+
+if HAS_TRITON and INTERPRET:
+    # Triton 3.9.0's interpreter rejects load and store masks that are not bool; 3.8.0 accepts them.
+    # Reject them on every version, so a local run fails where CI would.
+    import numpy as np
+    from triton.runtime import interpreter as _interp
+
+    def _bool_masks_only(name, pos):
+        orig = getattr(_interp.InterpreterBuilder, name)
+
+        def checked(self, *args, **kwargs):
+            mask = kwargs["mask"] if "mask" in kwargs else args[pos]
+            if mask.data.dtype != np.bool_:
+                raise ValueError(f"mask has unsupported dtype {mask.data.dtype}")
+            return orig(self, *args, **kwargs)
+        setattr(_interp.InterpreterBuilder, name, checked)
+
+    _bool_masks_only("create_masked_load", 1)
+    _bool_masks_only("create_masked_store", 2)

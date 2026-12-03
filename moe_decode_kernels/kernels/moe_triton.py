@@ -162,7 +162,8 @@ def _gemm_kernel(a_ptr, w_ptr, s_ptr, out_ptr, active_ptr, pairs_ptr, nact_ptr,
             offs_k = k0 + tl.arange(0, BLOCK_K)
             kmask = offs_k < K
             if K_GROUPS > 1:
-                wm = wmask & (k0 < K)
+                # A block comparison: the interpreter gives a broadcast scalar comparison int32 data.
+                wm = wmask & (tl.zeros([BLOCK_W], dtype=tl.int32) + k0 < K)
             else:
                 wm = wmask
             xt = tl.load(a_ptr + arow[None, :] * stride_am + offs_k[:, None],
