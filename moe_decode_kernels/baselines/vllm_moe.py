@@ -135,6 +135,12 @@ class VllmMarlinW4A16(Experts):
         fc1 and fc2 are (thread_k, thread_n, blocks_per_sm) for vLLM's Marlin op, which vLLM
         itself always leaves at (-1, -1, -1): automatic. The op rejects tiles it has no kernel for.
         """
+        if tile is not None:
+            from vllm.model_executor.layers.quantization.utils.marlin_utils import (
+                MARLIN_MAX_BLOCKS_PER_SM)
+            if max(tile["fc1"][2], tile["fc2"][2]) > MARLIN_MAX_BLOCKS_PER_SM:
+                # The op does not check this; it would run past the lock table and can hang.
+                raise ValueError(f"blocks_per_sm is limited to {MARLIN_MAX_BLOCKS_PER_SM}")
         self.tile = tile
 
     def _forward_tile(self, x, topk_ids, topk_weights, tile):

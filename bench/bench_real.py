@@ -151,7 +151,8 @@ def tune_marlin(search, bench, M):
     blocks = [8, 16, 32, 48, 64] if M > 1 else [8, 16]
     for bm in blocks:
         search({"block_m": bm, "fc1": AUTO, "fc2": AUTO}, "block")
-    tiles = [(tk, tn, b) for tk in (64, 128, 256) for tn in (64, 128, 256) for b in (1, 2, 3, 4, 5)]
+    # At most 4 blocks per SM: vLLM's lock table has no room for more, and Marlin would hang.
+    tiles = [(tk, tn, b) for tk in (64, 128, 256) for tn in (64, 128, 256) for b in (1, 2, 3, 4)]
     top = sorted((b for b in blocks), key=lambda b: search(
         {"block_m": b, "fc1": AUTO, "fc2": AUTO}, "block"))[:2]
     for bm in top:
