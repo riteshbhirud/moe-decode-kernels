@@ -7,6 +7,8 @@ the routed scaling factor, the dense first layer, attention and the LM head stay
   correct: layer outputs, logits and perplexity on real text, split into INT4 quantization error
            and kernel error.
   speed:   batch-1 greedy decode tokens per second. An HF-based measurement, not vLLM end to end.
+  profile: one batch-1 decode step with CuTe experts, inside an nsys capture range, with NVTX
+           ranges per decoder layer and per routed-expert call (see bench/nsys_layers.py).
 """
 from __future__ import annotations
 
@@ -258,10 +260,63 @@ def speed(args, dev):
         "rows": rows, "raw_ms_per_token": res})
 
 
+def profile(args, dev):
+    """One decode step for nsys, timed like `speed` times the routed experts: a sync before and
+    after each call, so the range's wall time is the number `speed` reports per layer."""
+    import torch
+    nvtx = torch.cuda.nvtx
+    tok, model = R.load_model(dev)
+    sw = Swapped(model, ["hf_bf16", "cute"], dev)
+    sw.use("cute")
+    for i, m in sw.layers.items():
+        def experts(x, ids, w, f=m.experts.forward, i=i):
+            torch.cuda.synchronize()
+            nvtx.range_push(f"experts L{i}")
+            o = f(x, ids, w)
+            torch.cuda.synchronize()
+            nvtx.range_pop()
+            return o
+        m.experts.forward = experts
+    for i, lay in enumerate(model.model.layers):
+        def layer(*a, f=lay.forward, i=i, **kw):
+            nvtx.range_push(f"layer L{i}")
+            o = f(*a, **kw)
+            nvtx.range_pop()
+            return o
+        lay.forward = layer
+    toks, _ = R.token_windows(tok, args.text_dir / R.SPLITS["eval"], 1, args.length)
+    walls = []
+    with torch.no_grad():
+        out = model(toks[0].to(dev)[None], use_cache=True, logits_to_keep=1)
+        cache, nxt = out.past_key_values, out.logits[:, -1].argmax(-1, keepdim=True)
+        for j in range(args.warmup + 1):
+            torch.cuda.synchronize()
+            if j == args.warmup:
+                torch.cuda.cudart().cudaProfilerStart()
+                nvtx.range_push("decode step")
+            t = time.perf_counter()
+            out = model(nxt, past_key_values=cache, use_cache=True, logits_to_keep=1)
+            nxt = out.logits[:, -1].argmax(-1, keepdim=True)
+            torch.cuda.synchronize()
+            walls.append((time.perf_counter() - t) * 1e3)
+            if j == args.warmup:
+                nvtx.range_pop()
+                torch.cuda.cudart().cudaProfilerStop()
+    print(f"captured step: {walls[-1]:.2f} ms; warm-up steps median "
+          f"{statistics.median(walls[-11:-1]):.2f} ms", flush=True)
+    write_json(args.out, {
+        "kind": "model_profile", "env": environment(), "args": vars(args), "model": R.MODEL,
+        "revision": R.REVISION, "weights": "real", "routing": "real", "backend": "cute",
+        "note": "Hugging Face eager model, batch 1, KV cache, no CUDA graphs. One decode step "
+                "after warm-up; a sync before and after each routed-expert call, as in `speed`.",
+        "prompt_tokens": int(toks.shape[1]), "captured_step_ms": walls[-1],
+        "warmup_step_ms": walls[:-1]})
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["correct", "speed"])
+    ap.add_argument("cmd", choices=["correct", "speed", "profile"])
     ap.add_argument("--text-dir", type=Path, required=True)
     ap.add_argument("--backends", nargs="+", default=["cute", "triton", "marlin", "humming"],
                     choices=list(BACKENDS))
@@ -271,10 +326,11 @@ def main(argv=None) -> int:
     ap.add_argument("--prompts", type=int, default=4)
     ap.add_argument("--new-tokens", type=int, default=128)
     ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--warmup", type=int, default=32, help="profile: decode steps before the capture")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     import torch
-    {"correct": correct, "speed": speed}[args.cmd](args, torch.device("cuda"))
+    {"correct": correct, "speed": speed, "profile": profile}[args.cmd](args, torch.device("cuda"))
     return 0
 
 
