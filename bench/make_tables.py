@@ -240,15 +240,17 @@ def nsys_table(d, out):
             "measurement, so its wall time is the per-layer number that measurement reports. "
             "GPU busy is the union of the GPU work launched inside the range. Overhead is wall "
             "minus GPU busy: Python, framework and launch time. The decoder-layer columns "
-            "include attention, the router and the shared experts. nsys adds its own "
-            "tracing cost to the wall times.", "",
+            "include attention, the router and the shared experts. Tracing adds CPU time, "
+            "so the wall times are upper bounds; GPU times are not affected.", "",
             table(["MoE layer", "Routed experts: wall us", "GPU busy us", "Kernel sum us",
                    "Kernels", "Overhead us", "Overhead share", "Whole decoder layer: wall us",
                    "GPU busy us"], body), "",
             f"Whole step: wall {step['wall_us'] / 1e3:.2f} ms, GPU busy "
             f"{step['gpu_busy_us'] / 1e3:.2f} ms ({100 * step['gpu_busy_us'] / step['wall_us']:.0f}"
-            f"%). The same step without nsys: {p['captured_step_ms']:.2f} ms; warm-up steps "
-            f"median {statistics.median(p['warmup_step_ms'][-10:]):.2f} ms.", "",
+            f"%). The script's own clock: {p['captured_step_ms']:.2f} ms for the traced step, "
+            f"median {statistics.median(p['warmup_step_ms'][-10:]):.2f} ms for the last 10 "
+            "warm-up steps, which ran in the same process outside the capture range and so "
+            "were not traced.", "",
             "CPU timeline inside one routed-expert call, median over the MoE layers. Each row is a "
             "CUDA API call; \"CPU time before\" is the time since the previous call ended (or the "
             "range began): Python and framework work, plus the wait in the final sync.", "",

@@ -1,0 +1,6394 @@
+{
+ "kind": "routing_stats",
+ "env": {
+  "timestamp_utc": "2026-12-20T18:45:32.829325+00:00",
+  "host": "umd-cscdr-gpu001",
+  "slurm_job_id": "3464575",
+  "argv": [
+   "bench/real_data.py",
+   "--text-dir",
+   "$MOE_DECODE_OUT/text/wt2",
+   "--out-dir",
+   "$MOE_DECODE_OUT/exp/real3/real"
+  ],
+  "python": "3.12.13",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "versions": {
+   "torch": "2.14.0",
+   "triton": "3.8.0",
+   "vllm": "0.35.0",
+   "humming-kernels": "0.1.20",
+   "flashinfer-python": "0.7.6.post1",
+   "nvidia-cutlass-dsl": "4.8.0",
+   "nvidia-cudnn-cu12": null,
+   "nvidia-cudnn-cu13": "9.24.0.43",
+   "numpy": "2.4.6"
+  },
+  "git": {
+   "repo": {
+    "path": "$REPO",
+    "head": "ea6dec2f3f34cf48138109da51dd9d5119b43873",
+    "dirty": false
+   }
+  },
+  "config_dir": "$MOE_DECODE_OUT/configs",
+  "torch_cuda": "13.0",
+  "gpu": {
+   "name": "NVIDIA A100-SXM4-80GB",
+   "cc": "8.0",
+   "sm_count": 108,
+   "total_mem_gb": 79.25,
+   "l2_bytes": 41943040,
+   "form_factor": "SXM",
+   "driver_version": "580.178.04",
+   "driver_cuda_version": "13.0",
+   "nvidia_smi": "NVIDIA A100-SXM4-80GB, 580.178.04, 1410 MHz, 1593 MHz, 500.00 W, Enabled"
+  }
+ },
+ "args": {
+  "text_dir": "$MOE_DECODE_OUT/text/wt2",
+  "layers": [
+   1,
+   7,
+   13,
+   20,
+   26
+  ],
+  "windows": 64,
+  "length": 256,
+  "M": [
+   1,
+   2,
+   3,
+   4,
+   8,
+   16
+  ],
+  "draws": 1000,
+  "out_dir": "$MOE_DECODE_OUT/exp/real3/real"
+ },
+ "model": "deepseek-ai/DeepSeek-V2-Lite",
+ "revision": "604d5664dddd88a0433dbae533b7fe9472482de0",
+ "text": {
+  "tune": {
+   "file": "wiki.valid.raw",
+   "sha256": "4cd0f6876d07a413aa911261ff6d363c72d757d47f0fdd6015702014c89cb9c7",
+   "windows": 64,
+   "length": 256,
+   "documents": 60
+  },
+  "eval": {
+   "file": "wiki.test.raw",
+   "sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08",
+   "windows": 64,
+   "length": 256,
+   "documents": 60
+  }
+ },
+ "E": 64,
+ "k": 6,
+ "rows": [
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.398,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 11.108,
+    "p10": 10,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.293,
+    "p10": 15,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.754,
+    "p10": 13,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.583,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 19.817,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.962,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 32.797,
+    "p10": 28,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 1,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 49.2,
+    "p10": 45,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 47.338,
+    "p10": 42,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.388,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.884,
+    "p10": 9,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.268,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.396,
+    "p10": 13,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.658,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 19.454,
+    "p10": 16,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 34.201,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 32.077,
+    "p10": 27,
+    "median": 32,
+    "p90": 37,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 2,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 49.258,
+    "p10": 46,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 46.556,
+    "p10": 41,
+    "median": 47,
+    "p90": 52,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.412,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.488,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.315,
+    "p10": 15,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.69,
+    "p10": 12,
+    "median": 15,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.547,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 18.26,
+    "p10": 15,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.942,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 29.739,
+    "p10": 25,
+    "median": 30,
+    "p90": 35,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 3,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.615,
+    "p10": 45,
+    "median": 49,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 43.522,
+    "p10": 37,
+    "median": 44,
+    "p90": 49,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.41,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.236,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.294,
+    "p10": 14,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.161,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.464,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.515,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.732,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.33,
+    "p10": 23,
+    "median": 29,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 4,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.373,
+    "p10": 44,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 41.486,
+    "p10": 35,
+    "median": 42,
+    "p90": 47,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.437,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.107,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.297,
+    "p10": 14,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.846,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.544,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.117,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.931,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.685,
+    "p10": 22,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 5,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.817,
+    "p10": 45,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.845,
+    "p10": 34,
+    "median": 42,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.39,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.116,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.244,
+    "p10": 14,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.8,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.524,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.989,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.756,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.941,
+    "p10": 22,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 6,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.226,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.374,
+    "p10": 34,
+    "median": 40,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.359,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.992,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.124,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.517,
+    "p10": 10,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.355,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.63,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.286,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.034,
+    "p10": 21,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 7,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.455,
+    "p10": 43,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.799,
+    "p10": 33,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.321,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.813,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.094,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 12.95,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.202,
+    "p10": 17,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.781,
+    "p10": 12,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.952,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 24.647,
+    "p10": 19,
+    "median": 25,
+    "p90": 29,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 8,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.556,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 35.66,
+    "p10": 30,
+    "median": 36,
+    "p90": 41,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.365,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.883,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.146,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.168,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.353,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.094,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.471,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.277,
+    "p10": 20,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 9,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.628,
+    "p10": 43,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.643,
+    "p10": 30,
+    "median": 37,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.312,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.948,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.108,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.36,
+    "p10": 11,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.278,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.402,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.035,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.806,
+    "p10": 21,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 10,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.074,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.452,
+    "p10": 32,
+    "median": 38,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.344,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.913,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.04,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.306,
+    "p10": 10,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.136,
+    "p10": 17,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.112,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.78,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.382,
+    "p10": 20,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 11,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.523,
+    "p10": 42,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.496,
+    "p10": 30,
+    "median": 37,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.253,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.825,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.933,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.201,
+    "p10": 11,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 19.974,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.125,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.634,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.175,
+    "p10": 20,
+    "median": 25,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 12,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.394,
+    "p10": 42,
+    "median": 46,
+    "p90": 50,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.323,
+    "p10": 31,
+    "median": 37,
+    "p90": 41,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.239,
+    "p10": 10,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.704,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.73,
+    "p10": 14,
+    "median": 16,
+    "p90": 17,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 12.824,
+    "p10": 10,
+    "median": 13,
+    "p90": 15,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 19.761,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.669,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 31.89,
+    "p10": 28,
+    "median": 32,
+    "p90": 35,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 24.047,
+    "p10": 20,
+    "median": 24,
+    "p90": 28,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 13,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 45.553,
+    "p10": 42,
+    "median": 46,
+    "p90": 50,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 34.99,
+    "p10": 30,
+    "median": 35,
+    "p90": 40,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.331,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.878,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.107,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.186,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.115,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.201,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.133,
+    "p10": 30,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.34,
+    "p10": 20,
+    "median": 25,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 14,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.465,
+    "p10": 44,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.496,
+    "p10": 32,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.329,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.993,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.111,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.431,
+    "p10": 11,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.313,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.577,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.412,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.765,
+    "p10": 21,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 15,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.601,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.718,
+    "p10": 32,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.335,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.037,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.07,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.554,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.15,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.588,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.172,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.257,
+    "p10": 21,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 16,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.643,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.545,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.348,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.25,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.071,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.969,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.322,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.308,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.381,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.707,
+    "p10": 23,
+    "median": 28,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 17,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.88,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.596,
+    "p10": 35,
+    "median": 41,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.361,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.123,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.085,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.668,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.237,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.797,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.195,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.486,
+    "p10": 21,
+    "median": 27,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 18,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.681,
+    "p10": 44,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.803,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.336,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.251,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.123,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.785,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.297,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.961,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.137,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.767,
+    "p10": 22,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 19,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.133,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.564,
+    "p10": 32,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.327,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.152,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.085,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.773,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.318,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.883,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.354,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.586,
+    "p10": 22,
+    "median": 27,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 20,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.607,
+    "p10": 44,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.825,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.292,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.327,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.966,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.061,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.039,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.262,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.79,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.311,
+    "p10": 22,
+    "median": 28,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 21,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.939,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.199,
+    "p10": 33,
+    "median": 39,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.334,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.394,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.084,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.149,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.28,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.442,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.401,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.57,
+    "p10": 22,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 22,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.78,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.025,
+    "p10": 34,
+    "median": 40,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.335,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.357,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.007,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.056,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.175,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.243,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.952,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.527,
+    "p10": 22,
+    "median": 28,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 23,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.146,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.686,
+    "p10": 34,
+    "median": 40,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.333,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.402,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.031,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.12,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.147,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.331,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.939,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.149,
+    "p10": 23,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 24,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.141,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.932,
+    "p10": 33,
+    "median": 39,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.311,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.435,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.054,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.288,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.2,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.674,
+    "p10": 15,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.105,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.159,
+    "p10": 24,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 25,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.621,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.842,
+    "p10": 35,
+    "median": 41,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.309,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.587,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.122,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.618,
+    "p10": 12,
+    "median": 15,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.319,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 18.058,
+    "p10": 14,
+    "median": 18,
+    "p90": 22,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.466,
+    "p10": 29,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.71,
+    "p10": 23,
+    "median": 29,
+    "p90": 34,
+    "n": 1000
+   }
+  },
+  {
+   "split": "tune",
+   "layer": 26,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.697,
+    "p10": 43,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 41.56,
+    "p10": 35,
+    "median": 42,
+    "p90": 48,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.404,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 11.129,
+    "p10": 10,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.188,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.641,
+    "p10": 13,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.489,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 19.799,
+    "p10": 16,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 34.007,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 32.621,
+    "p10": 28,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 1,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 49.263,
+    "p10": 46,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 47.418,
+    "p10": 42,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.368,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.832,
+    "p10": 9,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.299,
+    "p10": 14,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.303,
+    "p10": 12,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.657,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 19.29,
+    "p10": 16,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 34.251,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 31.997,
+    "p10": 27,
+    "median": 32,
+    "p90": 37,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 2,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 49.566,
+    "p10": 45,
+    "median": 50,
+    "p90": 54,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 46.693,
+    "p10": 41,
+    "median": 47,
+    "p90": 52,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.354,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.505,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.192,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.608,
+    "p10": 12,
+    "median": 15,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.455,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 18.207,
+    "p10": 15,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.771,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 29.716,
+    "p10": 25,
+    "median": 30,
+    "p90": 35,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 3,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.721,
+    "p10": 45,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 43.412,
+    "p10": 37,
+    "median": 44,
+    "p90": 49,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.346,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.282,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.192,
+    "p10": 14,
+    "median": 17,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.142,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.441,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.522,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.828,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.485,
+    "p10": 23,
+    "median": 29,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 4,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.67,
+    "p10": 44,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 41.524,
+    "p10": 35,
+    "median": 42,
+    "p90": 47,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.368,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.117,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.153,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.861,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.527,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.982,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.947,
+    "p10": 30,
+    "median": 34,
+    "p90": 38,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.588,
+    "p10": 22,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 5,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.597,
+    "p10": 45,
+    "median": 49,
+    "p90": 53,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.749,
+    "p10": 34,
+    "median": 41,
+    "p90": 47,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.331,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.101,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.148,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.639,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.484,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.931,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.631,
+    "p10": 30,
+    "median": 34,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.164,
+    "p10": 22,
+    "median": 28,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 6,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 48.042,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.439,
+    "p10": 34,
+    "median": 40,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.277,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.959,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.064,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.442,
+    "p10": 10,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.214,
+    "p10": 17,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.448,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.136,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.151,
+    "p10": 21,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 7,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.311,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.859,
+    "p10": 33,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.27,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.735,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.051,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 12.961,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.165,
+    "p10": 17,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.647,
+    "p10": 12,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.888,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 24.642,
+    "p10": 20,
+    "median": 25,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 8,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.658,
+    "p10": 42,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 35.714,
+    "p10": 30,
+    "median": 36,
+    "p90": 41,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.298,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.817,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.122,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.161,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.34,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.18,
+    "p10": 13,
+    "median": 16,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.39,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.278,
+    "p10": 20,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 9,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.675,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.777,
+    "p10": 31,
+    "median": 37,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.283,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.878,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.038,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.203,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.308,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.301,
+    "p10": 13,
+    "median": 16,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.033,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.704,
+    "p10": 21,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 10,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.022,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.234,
+    "p10": 32,
+    "median": 38,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.273,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.846,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.038,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.16,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.145,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.189,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.68,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.286,
+    "p10": 20,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 11,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.344,
+    "p10": 42,
+    "median": 46,
+    "p90": 50,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.63,
+    "p10": 31,
+    "median": 37,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.214,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.894,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.926,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.151,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 19.939,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.109,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.359,
+    "p10": 29,
+    "median": 32,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 24.961,
+    "p10": 20,
+    "median": 25,
+    "p90": 29,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 12,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.562,
+    "p10": 43,
+    "median": 47,
+    "p90": 50,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 36.322,
+    "p10": 30,
+    "median": 37,
+    "p90": 42,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.19,
+    "p10": 10,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.658,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.712,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 12.685,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 19.725,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 15.477,
+    "p10": 12,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 31.582,
+    "p10": 28,
+    "median": 32,
+    "p90": 35,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 23.95,
+    "p10": 19,
+    "median": 24,
+    "p90": 28,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 13,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 45.39,
+    "p10": 41,
+    "median": 45,
+    "p90": 49,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 34.481,
+    "p10": 29,
+    "median": 35,
+    "p90": 40,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.297,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 9.848,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.1,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.046,
+    "p10": 10,
+    "median": 13,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.284,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.112,
+    "p10": 13,
+    "median": 16,
+    "p90": 19,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.023,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.242,
+    "p10": 20,
+    "median": 25,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 14,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.498,
+    "p10": 44,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.258,
+    "p10": 31,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.344,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.033,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.136,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.406,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.349,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.458,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.262,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 25.714,
+    "p10": 21,
+    "median": 26,
+    "p90": 30,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 15,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.674,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 37.658,
+    "p10": 32,
+    "median": 38,
+    "p90": 43,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.319,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.047,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.068,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.59,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.181,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.731,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.151,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.242,
+    "p10": 21,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 16,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.965,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.476,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.331,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.289,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.094,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.955,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.204,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.279,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.144,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.701,
+    "p10": 23,
+    "median": 28,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 17,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.787,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.412,
+    "p10": 34,
+    "median": 41,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.271,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.136,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.01,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.56,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.224,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.615,
+    "p10": 13,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.061,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.314,
+    "p10": 22,
+    "median": 26,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 18,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.617,
+    "p10": 44,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.309,
+    "p10": 32,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.345,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.243,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.139,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.934,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.313,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.171,
+    "p10": 14,
+    "median": 17,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.292,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.822,
+    "p10": 21,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 19,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.73,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.948,
+    "p10": 33,
+    "median": 39,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.286,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.218,
+    "p10": 8,
+    "median": 10,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.059,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 13.665,
+    "p10": 11,
+    "median": 14,
+    "p90": 16,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.253,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 16.945,
+    "p10": 14,
+    "median": 17,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.015,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.544,
+    "p10": 22,
+    "median": 27,
+    "p90": 31,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 20,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.593,
+    "p10": 44,
+    "median": 48,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.75,
+    "p10": 32,
+    "median": 39,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.215,
+    "p10": 10,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.332,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.931,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.075,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 19.958,
+    "p10": 17,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.389,
+    "p10": 14,
+    "median": 18,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.437,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 26.975,
+    "p10": 22,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 21,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.577,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 38.723,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.313,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.406,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.126,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.098,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.303,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.469,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.353,
+    "p10": 30,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.518,
+    "p10": 22,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 22,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.972,
+    "p10": 44,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.789,
+    "p10": 34,
+    "median": 40,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.273,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.413,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.984,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.038,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.111,
+    "p10": 17,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.336,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.773,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.145,
+    "p10": 22,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 23,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.163,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.377,
+    "p10": 34,
+    "median": 40,
+    "p90": 45,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.268,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.446,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 15.963,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.125,
+    "p10": 11,
+    "median": 14,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.108,
+    "p10": 18,
+    "median": 20,
+    "p90": 22,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.364,
+    "p10": 14,
+    "median": 18,
+    "p90": 20,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 32.829,
+    "p10": 29,
+    "median": 33,
+    "p90": 36,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 27.051,
+    "p10": 22,
+    "median": 27,
+    "p90": 32,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 24,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 46.972,
+    "p10": 43,
+    "median": 47,
+    "p90": 51,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 39.037,
+    "p10": 33,
+    "median": 39,
+    "p90": 44,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.278,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.476,
+    "p10": 8,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.088,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.337,
+    "p10": 11,
+    "median": 15,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.231,
+    "p10": 18,
+    "median": 20,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.643,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.091,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.033,
+    "p10": 23,
+    "median": 28,
+    "p90": 33,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 25,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.625,
+    "p10": 43,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 40.634,
+    "p10": 35,
+    "median": 41,
+    "p90": 46,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 1,
+   "pairs": 6,
+   "real_M_sequences": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 2,
+   "pairs": 12,
+   "real_M_sequences": {
+    "mean": 11.313,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 10.654,
+    "p10": 9,
+    "median": 11,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 3,
+   "pairs": 18,
+   "real_M_sequences": {
+    "mean": 16.127,
+    "p10": 14,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 14.501,
+    "p10": 11,
+    "median": 15,
+    "p90": 17,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 4,
+   "pairs": 24,
+   "real_M_sequences": {
+    "mean": 20.357,
+    "p10": 18,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 17.995,
+    "p10": 14,
+    "median": 18,
+    "p90": 21,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 8,
+   "pairs": 48,
+   "real_M_sequences": {
+    "mean": 33.367,
+    "p10": 29,
+    "median": 33,
+    "p90": 37,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 28.677,
+    "p10": 23,
+    "median": 29,
+    "p90": 34,
+    "n": 1000
+   }
+  },
+  {
+   "split": "eval",
+   "layer": 26,
+   "M": 16,
+   "pairs": 96,
+   "real_M_sequences": {
+    "mean": 47.935,
+    "p10": 43,
+    "median": 48,
+    "p90": 52,
+    "n": 1000
+   },
+   "real_consecutive_tokens": {
+    "mean": 41.521,
+    "p10": 35,
+    "median": 42,
+    "p90": 48,
+    "n": 1000
+   }
+  }
+ ],
+ "random": [
+  {
+   "M": 1,
+   "distinct": {
+    "mean": 6.0,
+    "p10": 6,
+    "median": 6,
+    "p90": 6,
+    "n": 1000
+   }
+  },
+  {
+   "M": 2,
+   "distinct": {
+    "mean": 11.423,
+    "p10": 10,
+    "median": 12,
+    "p90": 12,
+    "n": 1000
+   }
+  },
+  {
+   "M": 3,
+   "distinct": {
+    "mean": 16.36,
+    "p10": 15,
+    "median": 16,
+    "p90": 18,
+    "n": 1000
+   }
+  },
+  {
+   "M": 4,
+   "distinct": {
+    "mean": 20.774,
+    "p10": 19,
+    "median": 21,
+    "p90": 23,
+    "n": 1000
+   }
+  },
+  {
+   "M": 8,
+   "distinct": {
+    "mean": 34.904,
+    "p10": 32,
+    "median": 35,
+    "p90": 38,
+    "n": 1000
+   }
+  },
+  {
+   "M": 16,
+   "distinct": {
+    "mean": 50.793,
+    "p10": 48,
+    "median": 51,
+    "p90": 54,
+    "n": 1000
+   }
+  }
+ ]
+}
