@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
 """Regenerate every results table from the raw JSON in bench/results. Nothing is typed by hand.
 
-  python bench/make_tables.py            write bench/results/TABLES.md
-  python bench/make_tables.py --check    fail if TABLES.md differs from what the JSON gives
+  python bench/make_tables.py            write bench/results/TABLES.md and the README blocks
+  python bench/make_tables.py --check    fail if either differs from what the JSON gives
+
+README.md copies sections of TABLES.md between marker lines:
+
+  <!-- tables: Heading text in TABLES.md -->
+  ...generated, do not edit...
+  <!-- /tables -->
+
+A block holds the body of that section, up to the next heading of any level.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "results"
+README = ROOT.parent.parent / "README.md"
 MS = (1, 2, 3, 4, 8, 16)
 # group label -> the bench_real labels it covers: what ships, and the best tile found by tuning
 GROUPS = [("CuTe", "cute", "tuned"), ("Triton", "triton", "stock"),
@@ -41,6 +51,16 @@ def source(*files):
                    f"{g['head'][:7]}{' plus uncommitted changes' if g['dirty'] else ''}, "
                    f"{e['gpu']['name']}{f', humming-kernels {hum}' if hum else ''})")
     return "Source: " + "; ".join(out) + "."
+
+
+def software(f):
+    """Versions recorded in a result file's env."""
+    e = load(f)["env"]
+    v = e["versions"]
+    names = (("torch", "PyTorch"), ("triton", "Triton"), ("vllm", "vLLM"),
+             ("nvidia-cutlass-dsl", "CUTLASS DSL"), ("flashinfer-python", "FlashInfer"))
+    return ("Software: " + ", ".join(f"{n} {v[k]}" for k, n in names if v.get(k))
+            + f", CUDA {e['torch_cuda']}, driver {e['gpu']['driver_version']}.")
 
 
 def real_rows(files, routing):
@@ -109,7 +129,7 @@ def real_tables(d, out):
                 "same steps, which favours the baseline. The last column compares step by step; "
                 "negative means CuTe is faster.", "",
                 table(["M", *[g for g, _, _ in GROUPS], "Fastest baseline", "CuTe vs fastest"], body),
-                "", source(*files), "",
+                "", source(*files), "", software(files[0]), "",
                 f"### Where a baseline matches or beats CuTe ({routing} routing)", ""]
         out += ([table(["M", "Layer", "Baseline", "CuTe us", "Baseline us", "CuTe vs baseline"],
                        [[m, lay, g, f"{c:.1f}", f"{b:.1f}", f"{100 * (r - 1):+.1f}%"]
@@ -319,23 +339,26 @@ def grid(files, fmt, cols, key=lambda r: r["backend"], ms=(1, 2, 4, 8, 16)):
     cells = {}
     for f in files:
         for r in load(f)["rows"]:
-            if r.get("status") == "ok" and r.get("cache", "cold") == "cold" and r.get(
-                    "fmt", fmt) == fmt:
-                cells[r["shape"], key(r), r["M"]] = r["median_us"]
+            if r.get("cache", "cold") != "cold" or r.get("fmt", fmt) != fmt or "M" not in r:
+                continue
+            if r.get("status") == "ok":
+                cells[r["shape"], key(r), r["M"]] = f"{r['median_us']:.1f}"
+            elif "unsupported" in str(r.get("reason", "")):
+                cells[r["shape"], key(r), r["M"]] = "n/a"
     res = {}
     for shape in sorted({c[0] for c in cells}, key=lambda s: int(s.split("_")[0][1:])):
         res[shape] = table(["Backend", *[f"M={m}" for m in ms]], [
-            [label, *[f"{cells[shape, b, m]:.1f}" if (shape, b, m) in cells else "-" for m in ms]]
+            [label, *[cells.get((shape, b, m), "-") for m in ms]]
             for label, b in cols])
     return res
 
 
 def synthetic_tables(d2, d1, out):
     a, b = d2 / "synthetic_layer_3453171.json", d2 / "synthetic_layer_humming_main_3453171.json"
-    out += ["# Synthetic controls", "",
+    out += ["# Synthetic controls", "", "## W4A16 layer, synthetic (us)", "",
             "**Synthetic weights, Gaussian inputs and random routing. Controls only, not the primary "
             "result.** CuTe was tuned on the same routing seed these runs use; the baselines are "
-            "stock.", "", "## W4A16 layer, synthetic (us)", ""]
+            "stock. Cold L2.", ""]
     main = load(b)
     for r in main["rows"]:
         r["backend"] += "_main"
@@ -363,18 +386,23 @@ def synthetic_tables(d2, d1, out):
                 ("CuTe", "cute"), ("Triton", "triton"), ("Marlin", "marlin"),
                 ("Humming 0.1.20", "humming"), ("Humming main", "humming_main"))]), ""]
     out += [source(a, b), ""]
-    # The README tables, from the files the README was written from.
     ms = (1, 2, 4, 8, 16, 32)
     f, fp = d1 / "bench_moe_bf16.json", d1 / "bench_moe_frost_patched.json"
-    out += ["## README tables: BF16, synthetic (us)", ""]
+    out += ["## BF16 layer, synthetic, first GPU session (us)", "",
+            "Synthetic weights and random routing, cold L2. Triton kernels of this repo with their "
+            "default configuration. n/a: the backend does "
+            "not support this M on A100. -: not run. The patched Frost rows use the "
+            "benchmark-only patch in `scripts/patches/`.", ""]
     for shape, t in grid([f, fp], "bf16", [
-            ("This repo", "triton_decode_bf16"), ("This repo, folded", "triton_decode_bf16_fold"),
+            ("Triton (this repo)", "triton_decode_bf16"),
+            ("Triton (this repo), folded routing", "triton_decode_bf16_fold"),
             ("vLLM Triton", "vllm_triton_bf16"), ("FlashInfer Frost", "flashinfer_frost_bf16"),
             ("FlashInfer Frost, patched", "flashinfer_frost_bf16[patched]"),
             ("FlashInfer cuDNN", "flashinfer_cudnn_bf16")], ms=ms).items():
         out += [f"**{shape}**", "", t, ""]
-    out += [source(f, fp), "", "## README tables: W4A16, synthetic (us)", "",
-            "M=32 for this repo comes from the untuned run, as in the README.", ""]
+    out += [source(f, fp), "", "## W4A16 layer, synthetic, first GPU session (us)", "",
+            "Before the CuTe kernel existed. Triton autotuned for M=1 to 16; its M=32 values come "
+            "from the untuned run.", ""]
     f, fu = d1 / "bench_moe_w4a16_tuned.json", d1 / "bench_moe_w4a16_untuned.json"
     cells = {}
     for path, want in ((f, lambda r: True),
@@ -385,8 +413,8 @@ def synthetic_tables(d2, d1, out):
     for shape in ("E64_N1408_H2048_k6", "E128_N768_H2048_k8"):
         out += [f"**{shape}**", "", table(["Backend", *[f"M={m}" for m in ms]], [
             [lab, *[f"{cells[shape, b, m]:.1f}" for m in ms]] for lab, b in (
-                ("This repo", "triton_decode_w4a16"),
-                ("This repo, folded", "triton_decode_w4a16_fold"),
+                ("Triton (this repo)", "triton_decode_w4a16"),
+                ("Triton (this repo), folded routing", "triton_decode_w4a16_fold"),
                 ("vLLM Marlin", "vllm_marlin_w4a16"))]), ""]
     bw = load(d1 / "copy_bw.json")
     out += [source(f, fu), "", f"Measured peak read bandwidth: {bw['peak_measured_gbps']:.0f} GB/s. "
@@ -423,19 +451,51 @@ def build(root=ROOT) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+BLOCK = re.compile(r"(<!-- tables: (.+?) -->\n)(.*?)(<!-- /tables -->)", re.S)
+
+
+def sections(text):
+    """{heading text: body up to the next heading of any level}"""
+    out, name = {}, None
+    for line in text.splitlines():
+        if line.startswith("#"):
+            name = line.lstrip("#").strip()
+            if name in out:
+                raise ValueError(f"heading {name!r} appears twice in TABLES.md")
+            out[name] = []
+        elif name is not None:
+            out[name].append(line)
+    return {k: "\n".join(v).strip("\n") for k, v in out.items()}
+
+
+def fill(doc, tables):
+    """doc with every marker block replaced by its TABLES.md section."""
+    sec = sections(tables)
+
+    def one(m):
+        if m.group(2) not in sec:
+            raise KeyError(f"README block names a missing TABLES.md section: {m.group(2)!r}")
+        return m.group(1) + "\n" + sec[m.group(2)] + "\n\n" + m.group(4)
+    return BLOCK.sub(one, doc)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    path, text = ROOT / "TABLES.md", build()
+    text = build()
+    targets = [(ROOT / "TABLES.md", text)]
+    if README.exists():
+        targets.append((README, fill(README.read_text(), text)))
+    bad = [p for p, t in targets if not p.exists() or p.read_text() != t]
     if args.check:
-        if not path.exists() or path.read_text() != text:
-            print(f"{path} does not match the JSON; run bench/make_tables.py", file=sys.stderr)
-            return 1
-        return 0
-    path.write_text(text)
-    print(f"wrote {path}")
+        for p in bad:
+            print(f"{p} does not match the JSON; run bench/make_tables.py", file=sys.stderr)
+        return 1 if bad else 0
+    for p, t in targets:
+        p.write_text(t)
+        print(f"wrote {p}")
     return 0
 
 

@@ -19,6 +19,8 @@ DeepSeek-V2-Lite routed experts, shape E64 N1408 H2048 k6, W4A16, cold L2. Media
 
 Source: `gpu_day2/real_eval.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/real_eval_humming_main.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
 
+Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInfer 0.7.6.post1, CUDA 13.0, driver 595.91.07.
+
 ### Where a baseline matches or beats CuTe (real routing)
 
 | M | Layer | Baseline | CuTe us | Baseline us | CuTe vs baseline |
@@ -80,6 +82,8 @@ DeepSeek-V2-Lite routed experts, shape E64 N1408 H2048 k6, W4A16, cold L2. Media
 | 16 | 159.6 | 405.9 | 186.0 | 183.9 | 184.4 | 167.5 | 179.1 | 164.9 | Humming main, best | -2.0% |
 
 Source: `gpu_day2/real_eval.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/real_eval_humming_main.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
+
+Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInfer 0.7.6.post1, CUDA 13.0, driver 595.91.07.
 
 ### Where a baseline matches or beats CuTe (random routing)
 
@@ -280,9 +284,9 @@ Source: `gpu_day2/nsys_decode_step.json` (job 3472024, commit d6d3b72, NVIDIA A1
 
 # Synthetic controls
 
-**Synthetic weights, Gaussian inputs and random routing. Controls only, not the primary result.** CuTe was tuned on the same routing seed these runs use; the baselines are stock.
-
 ## W4A16 layer, synthetic (us)
+
+**Synthetic weights, Gaussian inputs and random routing. Controls only, not the primary result.** CuTe was tuned on the same routing seed these runs use; the baselines are stock. Cold L2.
 
 **E64_N1408_H2048_k6**
 
@@ -332,16 +336,18 @@ Source: `gpu_day2/synthetic_layer_3453171.json` (job 3453171, commit 86a0e30, NV
 
 Source: `gpu_day2/synthetic_fc1_3453171.json` (job 3453171, commit 86a0e30, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/synthetic_fc1_humming_main_3453171.json` (job 3453171, commit 86a0e30, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
 
-## README tables: BF16, synthetic (us)
+## BF16 layer, synthetic, first GPU session (us)
+
+Synthetic weights and random routing, cold L2. Triton kernels of this repo with their default configuration. n/a: the backend does not support this M on A100. -: not run. The patched Frost rows use the benchmark-only patch in `scripts/patches/`.
 
 **E64_N1408_H2048_k6**
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 97.6 | 143.0 | 238.9 | 373.1 | 521.6 | 658.1 |
-| This repo, folded | 105.1 | 147.8 | 241.7 | 383.0 | 544.8 | 712.4 |
+| Triton (this repo) | 97.6 | 143.0 | 238.9 | 373.1 | 521.6 | 658.1 |
+| Triton (this repo), folded routing | 105.1 | 147.8 | 241.7 | 383.0 | 544.8 | 712.4 |
 | vLLM Triton | 88.7 | 143.0 | 251.9 | 385.0 | 530.4 | 629.8 |
-| FlashInfer Frost | 75.4 | 132.1 | 242.3 | 463.9 | - | - |
+| FlashInfer Frost | 75.4 | 132.1 | 242.3 | 463.9 | n/a | n/a |
 | FlashInfer Frost, patched | - | - | 232.8 | 403.5 | - | - |
 | FlashInfer cuDNN | 116.1 | 179.5 | 295.9 | 480.6 | 663.6 | 768.0 |
 
@@ -349,33 +355,33 @@ Source: `gpu_day2/synthetic_fc1_3453171.json` (job 3453171, commit 86a0e30, NVID
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 72.7 | 109.1 | 187.9 | 283.9 | 465.9 | 678.7 |
-| This repo, folded | 73.6 | 115.2 | 191.5 | 302.1 | 624.6 | 935.8 |
+| Triton (this repo) | 72.7 | 109.1 | 187.9 | 283.9 | 465.9 | 678.7 |
+| Triton (this repo), folded routing | 73.6 | 115.2 | 191.5 | 302.1 | 624.6 | 935.8 |
 | vLLM Triton | 69.6 | 106.8 | 196.1 | 284.7 | 456.7 | 627.2 |
-| FlashInfer Frost | 57.3 | 94.5 | 184.4 | 335.4 | - | - |
+| FlashInfer Frost | 57.3 | 94.5 | 184.4 | 335.4 | n/a | n/a |
 | FlashInfer Frost, patched | - | - | 178.2 | 300.3 | - | - |
 | FlashInfer cuDNN | 105.0 | 155.9 | 250.6 | 443.9 | 732.4 | 859.4 |
 
 Source: `gpu_day1/bench_moe_bf16.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB); `gpu_day1/bench_moe_frost_patched.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB).
 
-## README tables: W4A16, synthetic (us)
+## W4A16 layer, synthetic, first GPU session (us)
 
-M=32 for this repo comes from the untuned run, as in the README.
+Before the CuTe kernel existed. Triton autotuned for M=1 to 16; its M=32 values come from the untuned run.
 
 **E64_N1408_H2048_k6**
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 72.6 | 116.6 | 197.9 | 297.5 | 407.3 | 741.9 |
-| This repo, folded | 72.6 | 116.6 | 199.7 | 312.3 | 458.1 | 896.8 |
+| Triton (this repo) | 72.6 | 116.6 | 197.9 | 297.5 | 407.3 | 741.9 |
+| Triton (this repo), folded routing | 72.6 | 116.6 | 199.7 | 312.3 | 458.1 | 896.8 |
 | vLLM Marlin | 56.8 | 68.9 | 100.7 | 142.6 | 186.5 | 218.1 |
 
 **E128_N768_H2048_k8**
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 56.5 | 91.2 | 160.4 | 234.0 | 349.1 | 774.8 |
-| This repo, folded | 56.5 | 91.1 | 161.4 | 263.1 | 510.5 | 1162.2 |
+| Triton (this repo) | 56.5 | 91.2 | 160.4 | 234.0 | 349.1 | 774.8 |
+| Triton (this repo), folded routing | 56.5 | 91.1 | 161.4 | 263.1 | 510.5 | 1162.2 |
 | vLLM Marlin | 45.1 | 54.2 | 79.1 | 110.5 | 158.0 | 215.2 |
 
 Source: `gpu_day1/bench_moe_w4a16_tuned.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB); `gpu_day1/bench_moe_w4a16_untuned.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB).

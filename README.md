@@ -1,6 +1,6 @@
 # moe-decode-kernels
 
-Can a weight-major W4A16 kernel make MoE decode faster at small batch (1–32 tokens) on A100? And where does it sit, against vLLM's Marlin MoE, FlashInfer's Frost low-latency backend and vLLM's Triton `fused_moe`, on the memory-bandwidth roofline? At decode, a routed MoE layer reads a few experts' weights per token and does little arithmetic per byte. This project puts expert weight rows on the MMA M axis and the step's tokens on N, which is the *weight-major* layout described in [MonoMoE](https://arxiv.org/abs/2609.04244). It stores weights as INT4 with group-128 BF16 scales, and measures every backend with one timing method against measured HBM bandwidth.
+Can a weight-major W4A16 kernel make MoE decode faster at small batch (1–32 tokens) on A100? And where does it sit, against vLLM's Marlin MoE, FlashInfer's Frost low-latency backend and vLLM's Triton `fused_moe`, on the memory-bandwidth roofline? At decode, a routed MoE layer reads a few experts' weights per token and does little arithmetic per byte. This project puts expert weight rows on the MMA M axis and the step's tokens on N, which is the *weight-major* layout described in [MonoMoE](https://arxiv.org/abs/2609.04244). It stores weights as INT4 with group-128 BF16 scales, and measures every backend with one timing method against measured HBM bandwidth. There are two implementations: Triton kernels (BF16 and W4A16, the default) and a CuTe DSL kernel (W4A16, opt-in).
 
 ## What is implemented
 
@@ -10,16 +10,17 @@ Can a weight-major W4A16 kernel make MoE decode faster at small batch (1–32 to
   - FC2;
   - a fixed-order fp32 combine.
   
-  A variant computes routing inside FC1/FC2 (three launches). BF16 and W4A16 (symmetric INT4, g128, BF16 scales, GPTQ `uint4b8`). Static grids, no atomics, no host sync, CUDA-graph safe.
-- **Reference and quantizer** (`moe_decode_kernels/ref/`). fp32 MoE reference, round-to-nearest INT4 quantizer, and the K-major and GPTQ packings of the same integers.
+  A variant computes routing inside FC1/FC2 (three launches). BF16 and W4A16 (symmetric INT4, g128, BF16 scales, GPTQ `uint4b8`). Static grids, no atomics, no host sync, CUDA-graph safe. These are the default backends.
+- **CuTe DSL kernel** (`moe_decode_kernels/kernels/gemm_cute.py`), backend `cute_decode_w4a16`, opt-in. W4A16 only, SM80, M up to 16. Three launches: FC1 with SwiGLU, FC2, and the Triton combine. Each CTA computes its own expert from the top-k ids, so there is no routing kernel and the grid does not depend on the routing. Weights are permuted offline so that each 32-bit word is one lane's MMA operand; they are loaded straight into registers and are never written to shared memory. Tiles come from a table tuned per M. Needs the `nvidia-cutlass-dsl` package.
+- **Reference and quantizer** (`moe_decode_kernels/ref/`). fp32 MoE reference, round-to-nearest INT4 quantizer, and the K-major, GPTQ and MMA-order packings of the same integers.
 - **Backends** (`moe_decode_kernels/backend/`). `Experts` interface, registry and dispatch, and `torch.ops.moe_decode_kernels.{moe_bf16, moe_w4a16}` custom ops with fake implementations.
-- **Baselines** (`moe_decode_kernels/baselines/`). vLLM Triton `fused_experts`, vLLM Marlin MoE (fed the same integers and scales), FlashInfer Frost low-latency, and FlashInfer cuDNN grouped GEMM.
+- **Baselines** (`moe_decode_kernels/baselines/`). vLLM Triton `fused_experts`, vLLM Marlin MoE and Humming (both fed the same integers and scales), FlashInfer Frost low-latency, and FlashInfer cuDNN grouped GEMM.
 - **Benchmarks** (`bench/`):
   - measured copy bandwidth;
   - CUDA-graph timing with an L2 flush and rotating weight copies;
-  - an autotuner with a per-(arch, format, shape, M-bucket) config cache;
-  - go/no-go gates G0–G3;
-  - roofline plot and summary table.
+  - autotuners for the Triton and CuTe kernels;
+  - real-model benchmarks on DeepSeek-V2-Lite: captured hidden states and routing, tile search on a tuning split, evaluation on held-out text (`bench_real.py`), model-level error, perplexity and decode speed (`model_eval.py`), and nsys attribution per layer (`nsys_layers.py`);
+  - `make_tables.py`, which writes every results table, including the ones in this README.
 - **Analytic model** (`analytic/roofline.py`). Bytes-moved lower bounds, labelled as computed.
 
 Design details: [docs/design.md](docs/design.md). Planned work: [docs/future-work.md](docs/future-work.md).
@@ -37,6 +38,9 @@ python bench/bench_moe.py --dry-run
 
 # Full A100 session (Slurm)
 sbatch -p <partition> -A <account> --gres=gpu:<a100-80gb-gres-type>:1 scripts/cluster/gpu_day1.sbatch
+
+# Rebuild bench/results/TABLES.md and the README tables from the JSON; --check verifies them
+python bench/make_tables.py
 ```
 
 [docs/gpu-runs.md](docs/gpu-runs.md) lists every step of the GPU session.
@@ -46,94 +50,171 @@ sbatch -p <partition> -A <account> --gres=gpu:<a100-80gb-gres-type>:1 scripts/cl
 | Path | Contents |
 |---|---|
 | `moe_decode_kernels/ref/` | fp32 reference, INT4 quantizer, packings |
-| `moe_decode_kernels/kernels/` | Triton kernels, config cache |
+| `moe_decode_kernels/kernels/` | Triton kernels, CuTe DSL kernel, config cache |
 | `moe_decode_kernels/backend/` | `Experts` interface, registry, custom ops |
-| `moe_decode_kernels/baselines/` | vLLM and FlashInfer adapters |
-| `bench/` | copy bandwidth, MoE benchmark, autotune, gates, env capture, ncu case, report |
+| `moe_decode_kernels/baselines/` | vLLM (Triton, Marlin, Humming) and FlashInfer adapters |
+| `bench/` | copy bandwidth, MoE benchmark, autotune, gates, env capture, ncu case, real-model benchmarks, nsys analysis, tables |
+| `bench/results/` | result JSON and the generated TABLES.md |
 | `analytic/` | roofline lower bounds |
 | `tests/experimental/` | pytest suite (CPU interpreter and GPU) |
 | `scripts/` | CPU test runner, Slurm jobs, weight fetch, benchmark-only Frost patch |
 
 ## Results
 
-Median time in microseconds for one MoE layer call (lower is better), on one A100-SXM4-80GB.
-Each value is the median of 200 CUDA-graph replays with the L2 cache flushed between replays,
-using synthetic weights and random routing. M is the number of tokens per step. Measured peak
-read bandwidth on this GPU is 1752 GB/s.
+Median time in microseconds for one routed-expert layer call (FC1, FC2 and combine), lower is better. M is the number of tokens per decode step. Every table below is generated by `bench/make_tables.py` from the JSON in `bench/results/`; the `Source` paths are relative to that folder. [bench/results/TABLES.md](bench/results/TABLES.md) has all tables, including per-layer timings, the tile search, layer output error, perplexity, Hugging Face decode speed and an nsys breakdown of one decode step.
 
-Versions: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, FlashInfer 0.7.6.post1, driver 595.91.07.
+### Main result: DeepSeek-V2-Lite, real routing, held-out text
 
-"Folded" means routing is computed inside FC1 and FC2 instead of in a separate kernel.
+<!-- tables: Primary result: real weights, real hidden states, real routing -->
 
-### BF16
+DeepSeek-V2-Lite routed experts, shape E64 N1408 H2048 k6, W4A16, cold L2. Median microseconds over 5 layers (1, 7, 13, 20, 26) x 64 decode steps of held-out text. Weights: real. Routing: real. "Best" is the fastest of the stock tile and three tuned tiles, chosen on these same steps, which favours the baseline. The last column compares step by step; negative means CuTe is faster.
 
-The Triton kernels in this repo use their default configuration.
+| M | CuTe | Triton | Marlin | Marlin, best | Humming 0.1.20 | Humming 0.1.20, best | Humming main | Humming main, best | Fastest baseline | CuTe vs fastest |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 35.3 | 71.8 | 58.1 | 55.4 | 50.7 | 44.2 | 48.5 | 42.1 | Humming main, best | -16.2% |
+| 2 | 47.1 | 121.3 | 71.7 | 70.5 | 63.1 | 58.8 | 62.7 | 57.9 | Humming main, best | -16.5% |
+| 3 | 59.9 | 157.7 | 82.0 | 82.0 | 82.2 | 72.7 | 75.6 | 70.8 | Humming main, best | -16.7% |
+| 4 | 79.2 | 190.8 | 94.5 | 92.3 | 88.1 | 88.1 | 86.3 | 86.3 | Humming main | -7.5% |
+| 8 | 113.2 | 266.4 | 134.3 | 134.0 | 138.1 | 126.0 | 133.9 | 119.8 | Humming main, best | -6.7% |
+| 16 | 155.6 | 376.3 | 176.4 | 175.9 | 179.6 | 156.4 | 172.4 | 153.9 | Humming main, best | +1.0% |
 
-**64 experts, N=1408, H=2048, top-6**
+Source: `gpu_day2/real_eval.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/real_eval_humming_main.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
+
+Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInfer 0.7.6.post1, CUDA 13.0, driver 595.91.07.
+
+<!-- /tables -->
+
+**Cases where a baseline matches or beats CuTe (real routing), per layer:**
+
+<!-- tables: Where a baseline matches or beats CuTe (real routing) -->
+
+| M | Layer | Baseline | CuTe us | Baseline us | CuTe vs baseline |
+|---|---|---|---|---|---|
+| 16 | 7 | Humming main, best | 153.5 | 153.8 | +0.3% |
+| 16 | 13 | Humming 0.1.20, best | 154.6 | 151.6 | +1.4% |
+| 16 | 13 | Humming main, best | 154.6 | 149.5 | +3.1% |
+| 16 | 20 | Humming main, best | 155.5 | 154.9 | +1.1% |
+| 16 | 26 | Humming main, best | 156.0 | 153.9 | +0.6% |
+
+<!-- /tables -->
+
+### Control: random routing
+
+Same weights, hidden states, routing weights and steps as above; only the expert ids are replaced, with k distinct experts per token drawn uniformly at random.
+
+<!-- tables: Control: real weights and hidden states, random routing -->
+
+DeepSeek-V2-Lite routed experts, shape E64 N1408 H2048 k6, W4A16, cold L2. Median microseconds over 5 layers (1, 7, 13, 20, 26) x 64 decode steps of held-out text. Weights: real. Routing: random. "Best" is the fastest of the stock tile and three tuned tiles, chosen on these same steps, which favours the baseline. The last column compares step by step; negative means CuTe is faster.
+
+| M | CuTe | Triton | Marlin | Marlin, best | Humming 0.1.20 | Humming 0.1.20, best | Humming main | Humming main, best | Fastest baseline | CuTe vs fastest |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 34.3 | 71.4 | 56.8 | 55.3 | 49.8 | 44.0 | 47.6 | 42.1 | Humming main, best | -18.5% |
+| 2 | 46.3 | 121.3 | 71.7 | 70.5 | 63.2 | 59.1 | 62.7 | 58.2 | Humming main, best | -20.1% |
+| 3 | 59.8 | 164.6 | 85.9 | 85.1 | 82.4 | 73.8 | 77.6 | 71.4 | Humming main, best | -17.5% |
+| 4 | 88.1 | 198.5 | 97.7 | 97.4 | 93.8 | 93.8 | 94.5 | 91.9 | Humming main, best | -4.4% |
+| 8 | 117.2 | 294.7 | 140.9 | 140.4 | 142.3 | 130.4 | 138.4 | 125.8 | Humming main, best | -6.5% |
+| 16 | 159.6 | 405.9 | 186.0 | 183.9 | 184.4 | 167.5 | 179.1 | 164.9 | Humming main, best | -2.0% |
+
+Source: `gpu_day2/real_eval.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/real_eval_humming_main.json` (job 3472024, commit d6d3b72, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
+
+Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInfer 0.7.6.post1, CUDA 13.0, driver 595.91.07.
+
+<!-- /tables -->
+
+**Cases where a baseline matches or beats CuTe (random routing):**
+
+<!-- tables: Where a baseline matches or beats CuTe (random routing) -->
+
+None, in 180 comparisons (M x layer x baseline).
+
+Rows that failed or were rejected: 0.
+
+<!-- /tables -->
+
+### W4A16 baselines, synthetic
+
+<!-- tables: W4A16 layer, synthetic (us) -->
+
+**Synthetic weights, Gaussian inputs and random routing. Controls only, not the primary result.** CuTe was tuned on the same routing seed these runs use; the baselines are stock. Cold L2.
+
+**E64_N1408_H2048_k6**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 |
+|---|---|---|---|---|---|
+| CuTe | 35.1 | 44.7 | 75.6 | 114.4 | 155.8 |
+| Triton | 71.2 | 117.8 | 199.0 | 294.4 | 411.4 |
+| Triton, folded routing | 71.2 | 117.8 | 199.3 | 311.9 | 463.6 |
+| Marlin | 56.7 | 68.4 | 100.6 | 142.2 | 185.9 |
+| Humming 0.1.20 | 49.9 | 61.6 | 95.6 | 145.9 | 189.8 |
+| Humming main | 47.2 | 60.4 | 95.1 | 140.0 | 185.0 |
+
+**E128_N768_H2048_k8**
+
+| Backend | M=1 | M=2 | M=4 | M=8 | M=16 |
+|---|---|---|---|---|---|
+| CuTe | 29.3 | 35.6 | 58.0 | 87.1 | 137.0 |
+| Triton | 56.3 | 88.4 | 159.7 | 239.3 | 354.2 |
+| Triton, folded routing | 56.2 | 88.4 | 161.9 | 276.7 | 516.6 |
+| Marlin | 45.1 | 53.8 | 78.7 | 110.1 | 158.2 |
+| Humming 0.1.20 | 36.8 | 45.8 | 71.9 | 108.0 | 158.6 |
+| Humming main | 35.0 | 44.0 | 71.0 | 103.8 | 150.9 |
+
+Source: `gpu_day2/synthetic_layer_3453171.json` (job 3453171, commit 86a0e30, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day2/synthetic_layer_humming_main_3453171.json` (job 3453171, commit 86a0e30, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.21.post1).
+
+<!-- /tables -->
+
+### BF16 baselines, synthetic
+
+<!-- tables: BF16 layer, synthetic, first GPU session (us) -->
+
+Synthetic weights and random routing, cold L2. Triton kernels of this repo with their default configuration. n/a: the backend does not support this M on A100. -: not run. The patched Frost rows use the benchmark-only patch in `scripts/patches/`.
+
+**E64_N1408_H2048_k6**
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 97.6 | 143.0 | 238.9 | 373.1 | 521.6 | 658.1 |
-| This repo, folded | 105.1 | 147.8 | 241.7 | 383.0 | 544.8 | 712.4 |
+| Triton (this repo) | 97.6 | 143.0 | 238.9 | 373.1 | 521.6 | 658.1 |
+| Triton (this repo), folded routing | 105.1 | 147.8 | 241.7 | 383.0 | 544.8 | 712.4 |
 | vLLM Triton | 88.7 | 143.0 | 251.9 | 385.0 | 530.4 | 629.8 |
 | FlashInfer Frost | 75.4 | 132.1 | 242.3 | 463.9 | n/a | n/a |
-| FlashInfer Frost, patched | – | – | 232.8 | 403.5 | – | – |
+| FlashInfer Frost, patched | - | - | 232.8 | 403.5 | - | - |
 | FlashInfer cuDNN | 116.1 | 179.5 | 295.9 | 480.6 | 663.6 | 768.0 |
 
-**128 experts, N=768, H=2048, top-8**
+**E128_N768_H2048_k8**
 
 | Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
 |---|---|---|---|---|---|---|
-| This repo | 72.7 | 109.1 | 187.9 | 283.9 | 465.9 | 678.7 |
-| This repo, folded | 73.6 | 115.2 | 191.5 | 302.1 | 624.6 | 935.8 |
+| Triton (this repo) | 72.7 | 109.1 | 187.9 | 283.9 | 465.9 | 678.7 |
+| Triton (this repo), folded routing | 73.6 | 115.2 | 191.5 | 302.1 | 624.6 | 935.8 |
 | vLLM Triton | 69.6 | 106.8 | 196.1 | 284.7 | 456.7 | 627.2 |
 | FlashInfer Frost | 57.3 | 94.5 | 184.4 | 335.4 | n/a | n/a |
-| FlashInfer Frost, patched | – | – | 178.2 | 300.3 | – | – |
+| FlashInfer Frost, patched | - | - | 178.2 | 300.3 | - | - |
 | FlashInfer cuDNN | 105.0 | 155.9 | 250.6 | 443.9 | 732.4 | 859.4 |
 
-n/a: the backend does not support this M on A100. –: not run. The patched Frost rows use the
-benchmark-only patch in `scripts/patches/`.
+Source: `gpu_day1/bench_moe_bf16.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB); `gpu_day1/bench_moe_frost_patched.json` (job 3441834, commit 5f96a8d, NVIDIA A100-SXM4-80GB).
 
-### W4A16
+<!-- /tables -->
 
-The Triton kernels in this repo are autotuned for M=1 to 16. M=32 (*) uses the default
-configuration.
+### Scope
 
-**64 experts, N=1408, H=2048, top-6**
-
-| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
-|---|---|---|---|---|---|---|
-| This repo | 72.6 | 116.6 | 197.9 | 297.5 | 407.3 | 741.9* |
-| This repo, folded | 72.6 | 116.6 | 199.7 | 312.3 | 458.1 | 896.8* |
-| vLLM Marlin | 56.8 | 68.9 | 100.7 | 142.6 | 186.5 | 218.1 |
-
-**128 experts, N=768, H=2048, top-8**
-
-| Backend | M=1 | M=2 | M=4 | M=8 | M=16 | M=32 |
-|---|---|---|---|---|---|---|
-| This repo | 56.5 | 91.2 | 160.4 | 234.0 | 349.1 | 774.8* |
-| This repo, folded | 56.5 | 91.1 | 161.4 | 263.1 | 510.5 | 1162.2* |
-| vLLM Marlin | 45.1 | 54.2 | 79.1 | 110.5 | 158.0 | 215.2 |
-
-vLLM Marlin is faster than this repo's W4A16 kernels at every M measured. Optimization of the
-W4A16 main loop is in progress.
-
-Raw data, including warm-cache and real-weight runs, is in `bench/results/gpu_day1/`.
+- Routed experts only. Attention, the router, the shared experts and the rest of the model are not in these timings.
+- One model: DeepSeek-V2-Lite (64 experts, N=1408, H=2048, top-6).
+- One GPU: A100-SXM4-80GB. The CuTe kernel is SM80 only and supports M up to 16.
+- CuTe tiles were tuned on one layer (13) using WikiText-2 validation text, and evaluated on test text at five layers. TABLES.md compares tuning and held-out times.
+- The 128-expert shape (N=768, H=2048, top-8) is measured with synthetic weights and routing only.
 
 ## Status
 
-| Component | CPU-validated | GPU benchmarks |
+| Component | Tested on CPU | Tested on GPU (A100) |
 |---|---|---|
-| Reference MoE, INT4 quantizer, packings | passed in CI | in progress |
-| Routing-metadata kernel | passed in CI (Triton interpreter) | in progress |
-| FC1/FC2/combine kernels, BF16 and W4A16 | passed in CI (Triton interpreter, fp32/fp16) | in progress |
-| Routing inside FC1/FC2 (bitwise equal to the four-launch path) | passed in CI (Triton interpreter, fp32/fp16) | in progress |
-| Determinism, custom ops (`opcheck`), registry | passed in CI (Triton interpreter) | in progress |
-| CUDA-graph capture and replay, BF16 numerics, full shapes | needs GPU | in progress |
-| Baseline adapters (vLLM Triton/Marlin, FlashInfer Frost/cuDNN) | needs GPU | in progress |
-| Benchmark tooling, gates, report | passed in CI | in progress |
+| Reference MoE, INT4 quantizer, packings | CI (`cpu-tests`) | yes |
+| Triton routing, FC1/FC2/combine, BF16 and W4A16, routing inside FC1/FC2 | CI (Triton interpreter, fp32/fp16) | yes, including CUDA-graph capture and real weights |
+| CuTe DSL kernel | no (GPU only) | yes, against the dequantized reference, including real weights |
+| Determinism, custom ops (`opcheck`), registry | CI (Triton interpreter) | yes |
+| Baseline adapters (vLLM Triton/Marlin/Humming, FlashInfer Frost/cuDNN) | no (GPU only) | each benchmark run checks every backend's output against the reference; Marlin and Humming also have GPU tests |
+| Benchmark tooling, gates, tables | CI | yes |
 
-CPU status comes from the `cpu-tests` workflow (Ubuntu, CPU torch, Triton interpreter).
+CPU status comes from the `cpu-tests` workflow (Ubuntu, CPU torch, Triton interpreter). The GPU suite ran in the jobs named in the result files.
 
 ## License
 
