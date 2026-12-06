@@ -45,8 +45,8 @@ def load(db):
     text = "coalesce(text, '')" + (", textId" if "textId" in cols else ", null")
     ranges = [(a, b, t or s.get(tid, ""), g) for a, b, t, tid, g in c.execute(
         f"select start, end, {text}, globalTid from NVTX_EVENTS where end is not null")]
-    calls = {cid: (a, g, s.get(n, "")) for a, g, cid, n in c.execute(
-        "select start, globalTid, correlationId, nameId from CUPTI_ACTIVITY_KIND_RUNTIME")}
+    calls = {cid: (a, g, s.get(n, ""), b) for a, b, g, cid, n in c.execute(
+        "select start, end, globalTid, correlationId, nameId from CUPTI_ACTIVITY_KIND_RUNTIME")}
     work = [(a, b, cid, "kernel", s.get(n, str(n))) for a, b, cid, n in c.execute(
         "select start, end, correlationId, shortName from CUPTI_ACTIVITY_KIND_KERNEL")]
     for t, kind in (("CUPTI_ACTIVITY_KIND_MEMSET", "memset"),
@@ -60,14 +60,25 @@ def load(db):
 def measure(rng, calls, work):
     a, b, _, g = rng
     mine = [w for w in work if w[2] in calls and calls[w[2]][1] == g and a <= calls[w[2]][0] <= b]
-    launches = sum(1 for t, tg, name in calls.values() if tg == g and a <= t <= b and re.match(
-        r"(cuda|cu)(LaunchKernel|LaunchCooperative|GraphLaunch|Memset|Memcpy)", name))
+    api = sorted(v for v in calls.values() if v[1] == g and a <= v[0] <= b)
+    launches = sum(1 for v in api if re.match(
+        r"(cuda|cu)(LaunchKernel|LaunchCooperative|GraphLaunch|Memset|Memcpy)", v[2]))
     kern = [w for w in mine if w[3] == "kernel"]
     out = {"wall_us": (b - a) / 1e3, "gpu_busy_us": union([(w[0], w[1]) for w in mine]) / 1e3,
            "kernel_us": sum(w[1] - w[0] for w in kern) / 1e3, "kernels": len(kern),
            "gpu_ops": len(mine), "launch_calls": launches,
            "gpu_work_after_range_us": max([0] + [(w[1] - b) / 1e3 for w in mine])}
     out["overhead_us"] = out["wall_us"] - out["gpu_busy_us"]
+    # CPU timeline: each API call, with the CPU time since the previous call (or the range start)
+    # and the time spent inside the call. The gaps are Python and framework work.
+    prev, tl = a, []
+    for t, _, name, t_end in api:
+        tl.append({"api": name, "since_previous_us": (t - prev) / 1e3,
+                   "in_call_us": (t_end - t) / 1e3})
+        prev = t_end
+    tl.append({"api": "range end", "since_previous_us": (b - prev) / 1e3, "in_call_us": 0.0})
+    out["cpu_timeline"] = tl
+    out["api_us"] = sum(x["in_call_us"] for x in tl)
     names = {}
     for w in kern:
         names[w[4]] = names.get(w[4], 0) + (w[1] - w[0]) / 1e3
@@ -97,12 +108,23 @@ def main(argv=None) -> int:
         rs = [r for r in rows if r["range"] == kind and (kind == "experts" or any(
             e["range"] == "experts" and e["layer"] == r["layer"] for e in rows))]
         summary[kind] = {k: statistics.median(r[k] for r in rs) for k in (
-            "wall_us", "gpu_busy_us", "kernel_us", "overhead_us", "kernels", "launch_calls")}
+            "wall_us", "gpu_busy_us", "kernel_us", "overhead_us", "kernels", "launch_calls",
+            "api_us")}
+        shapes = {tuple(x["api"] for x in r["cpu_timeline"]) for r in rs}
+        if len(shapes) == 1:  # every layer made the same calls: give the median timeline
+            summary[kind]["cpu_timeline"] = [
+                {"api": x["api"], **{k: statistics.median(r["cpu_timeline"][i][k] for r in rs)
+                                     for k in ("since_previous_us", "in_call_us")}}
+                for i, x in enumerate(rs[0]["cpu_timeline"])]
         summary[kind]["layers"] = len(rs)
         summary[kind]["sum_wall_us"] = sum(r["wall_us"] for r in rs)
         summary[kind]["sum_gpu_busy_us"] = sum(r["gpu_busy_us"] for r in rs)
     meta = json.loads(args.meta.read_text())
-    write_json(args.out, {"kind": "nsys_decode_step", "env": meta["env"], "profile": {
+    from common import environment
+    write_json(args.out, {"kind": "nsys_decode_step", "env": meta["env"],
+                          "analysis_env": {k: v for k, v in environment(include_gpu=False).items()
+                                           if k in ("timestamp_utc", "host", "git", "argv")},
+                          "profile": {
         k: v for k, v in meta.items() if k != "env"}, "method": __doc__.split("\n\n")[0] + " "
         + " ".join(__doc__.split("\n\n")[1].split()), "summary": summary, "rows": rows})
     for kind, s in summary.items():

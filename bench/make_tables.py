@@ -178,6 +178,89 @@ def tuning_table(d, out):
                    "Best tile"], body), "", source(*files), ""]
 
 
+def cute_holdout_table(d, out):
+    """CuTe's tiles were chosen on validation documents of layer 13; the evaluation uses test
+    documents. Both numbers come from the same job."""
+    tf, ef = d / "real_tune_cute.json", d / "real_eval.json"
+    if not (tf.exists() and ef.exists()):
+        return
+    ev = [r for r in load(ef)["rows"] if r.get("status") == "ok" and r["backend"] == "cute"
+          and r["routing"] == "real"]
+    body = []
+    for t in load(tf)["rows"]:
+        M = t["M"]
+        l13 = [r["us"] for r in ev if r["M"] == M and r["layer"] == 13]
+        every = [v for r in ev if r["M"] == M for v in r["us"]]
+        if not l13:
+            continue
+        held = statistics.median(l13[0])
+        body.append([M, f"`{json.dumps(t['top'][0]['tile'], sort_keys=True)}`",
+                     f"{t['top'][0]['final_us']:.1f}", f"{held:.1f}",
+                     f"{100 * (held / t['top'][0]['final_us'] - 1):+.1f}%",
+                     f"{statistics.median(every):.1f}"])
+    out += ["## CuTe: tuning data versus held-out data", "",
+            "Real weights, real routing. The tile was chosen on decode steps from WikiText-2 "
+            "validation documents (layer 13). Held-out steps come from test documents. The last "
+            "column pools the five evaluated layers.", "",
+            table(["M", "Tile", "Tuning steps, us", "Held-out steps, layer 13, us", "Change",
+                   "Held-out, all layers, us"], body), "", source(tf, ef), ""]
+
+
+def nsys_table(d, out):
+    f = d / "nsys_decode_step.json"
+    if not f.exists():
+        return
+    j = load(f)
+    a = j.get("analysis_env", {}).get("git", {}).get("repo", {})
+    p, rows = j["profile"], j["rows"]
+    lay = {r["layer"]: r for r in rows if r["range"] == "layer"}
+    body = []
+    for e in sorted((r for r in rows if r["range"] == "experts"), key=lambda r: r["layer"]):
+        L = lay.get(e["layer"], {})
+        body.append([e["layer"], f"{e['wall_us']:.1f}", f"{e['gpu_busy_us']:.1f}",
+                     f"{e['kernel_us']:.1f}", e["kernels"], f"{e['overhead_us']:.1f}",
+                     f"{100 * e['overhead_us'] / e['wall_us']:.0f}%",
+                     f"{L.get('wall_us', 0):.1f}", f"{L.get('gpu_busy_us', 0):.1f}"])
+    s = j["summary"]
+    body.append(["**median**", *(f"**{s['experts'][k]:.1f}**" for k in (
+        "wall_us", "gpu_busy_us", "kernel_us")), f"**{s['experts']['kernels']:.0f}**",
+        f"**{s['experts']['overhead_us']:.1f}**",
+        f"**{100 * s['experts']['overhead_us'] / s['experts']['wall_us']:.0f}%**",
+        f"**{s['layer']['wall_us']:.1f}**", f"**{s['layer']['gpu_busy_us']:.1f}**"])
+    step = next(r for r in rows if r["range"] == "step")
+    names = {}
+    for e in rows:
+        if e["range"] == "experts":
+            for n, us in e["kernel_us_by_name"].items():
+                names[n] = names.get(n, 0) + us
+    out += ["## One HF decode step with CuTe experts, under nsys", "",
+            "**Hugging Face eager model, batch 1, not vLLM.** One decode step after "
+            f"{p['args']['warmup']} warm-up steps, prompt of {p['prompt_tokens']} tokens. Each "
+            "routed-expert call has a device sync before and after it, as in the decode-speed "
+            "measurement, so its wall time is the per-layer number that measurement reports. "
+            "GPU busy is the union of the GPU work launched inside the range. Overhead is wall "
+            "minus GPU busy: Python, framework and launch time. The decoder-layer columns "
+            "include attention, the router and the shared experts. nsys adds its own "
+            "tracing cost to the wall times.", "",
+            table(["MoE layer", "Routed experts: wall us", "GPU busy us", "Kernel sum us",
+                   "Kernels", "Overhead us", "Overhead share", "Whole decoder layer: wall us",
+                   "GPU busy us"], body), "",
+            f"Whole step: wall {step['wall_us'] / 1e3:.2f} ms, GPU busy "
+            f"{step['gpu_busy_us'] / 1e3:.2f} ms ({100 * step['gpu_busy_us'] / step['wall_us']:.0f}"
+            f"%). The same step without nsys: {p['captured_step_ms']:.2f} ms; warm-up steps "
+            f"median {statistics.median(p['warmup_step_ms'][-10:]):.2f} ms.", "",
+            "CPU timeline inside one routed-expert call, median over the MoE layers. Each row is a "
+            "CUDA API call; \"CPU time before\" is the time since the previous call ended (or the "
+            "range began): Python and framework work, plus the wait in the final sync.", "",
+            table(["API call", "CPU time before, us", "In the call, us"],
+                  [[f"`{x['api']}`", f"{x['since_previous_us']:.1f}", f"{x['in_call_us']:.1f}"]
+                   for x in s["experts"].get("cpu_timeline", [])]), "",
+            "Kernel time inside the routed-expert calls, summed over the step:", "",
+            table(["Kernel", "us"], [[f"`{n}`", f"{us:.1f}"] for n, us in sorted(
+                names.items(), key=lambda kv: -kv[1])]), "", source(f)
+            + (f" Analysis by `bench/nsys_layers.py` at commit {a['head'][:7]}." if a else ""), ""]
+
+
 def model_tables(d, out):
     f = d / "model_correct.json"
     if f.exists():
@@ -325,12 +408,14 @@ def build(root=ROOT) -> str:
     d1, d2 = root / "gpu_day1", root / "gpu_day2"
     out = ["# Results", "",
            "Generated by `bench/make_tables.py` from the JSON in this folder. Do not edit.", ""]
-    if any(d2.glob("real_*.json")) or any(d2.glob("model_*.json")):
+    if any(d2.glob("real_*.json")) or any(d2.glob("model_*.json")) or any(d2.glob("nsys_*.json")):
         out += ["# Real model: DeepSeek-V2-Lite", ""]
     real_tables(d2, out)
     routing_table(d2, out)
     tuning_table(d2, out)
+    cute_holdout_table(d2, out)
     model_tables(d2, out)
+    nsys_table(d2, out)
     synthetic_tables(d2, d1, out)
     byte_table(out)
     return "\n".join(out).rstrip() + "\n"
