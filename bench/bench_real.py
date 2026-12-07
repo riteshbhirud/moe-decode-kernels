@@ -16,6 +16,7 @@ reference that uses the same INT4 integers and scales.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gc
 import itertools
 import json
@@ -29,6 +30,9 @@ import real_data as R
 from common import GraphTimer, copies_for_cold, environment, out_root, write_json
 
 NAMES = {"cute": "cute_decode_w4a16", "triton": "triton_decode_w4a16",
+         # experimental CuTe variants: cp.async weight loads, record layout, both
+         "cute_cp": "cute_decode_w4a16", "cute_rec": "cute_decode_w4a16_rec",
+         "cute_rec_cp": "cute_decode_w4a16_rec",
          "marlin": "vllm_marlin_w4a16", "humming": "vllm_humming_w4a16",
          # FlashInfer main (needs it on PYTHONPATH; see moe_decode_kernels/baselines/flashinfer_main.py)
          "fi_frost_mxint4": "flashinfer_frost_mxint4_w4a16",
@@ -169,8 +173,11 @@ class Search:
 def tune_cute(search, bench, M):
     from moe_decode_kernels.kernels.gemm_cute import CuteCfg, default_cfg
     toks = [t for t in (1, 2, 4, 8) if (t == 1 if M == 1 else t < 2 * M)]
-    cfgs = [CuteCfg(w, a, t) for w in (1, 2, 4) for a in (1, 2, 4, 6) for t in toks]
-    f2 = default_cfg(M)
+    cp = bench.backend.endswith("_cp")
+    # cp.async keeps the in-flight groups in shared memory, not registers, so it can go deeper
+    aheads = (1, 2, 4, 6, 8, 12) if cp else (1, 2, 4, 6)
+    cfgs = [CuteCfg(w, a, t, cp) for w in (1, 2, 4) for a in aheads for t in toks]
+    f2 = dataclasses.replace(default_cfg(M), cp_async=cp)
     f1 = min(cfgs, key=lambda c: search((c, f2), "fc1"))
     f2 = min(cfgs, key=lambda c: search((f1, c), "fc2"))
 
@@ -257,13 +264,13 @@ def tune_tactics(search, bench, M):
         search(list(t), "grid")
 
 
-TUNERS = {"cute": tune_cute, "marlin": tune_marlin, "humming": tune_humming,
+TUNERS = {"cute": tune_cute, "cute_cp": tune_cute, "cute_rec": tune_cute, "cute_rec_cp": tune_cute, "marlin": tune_marlin, "humming": tune_humming,
           "fi_frost_mxint4": tune_tactics, "fi_nvfp4": tune_tactics}
 
 
 def restore(backend, tile):
     """A tile as read back from JSON, in the form the backend takes."""
-    if tile is None or backend != "cute":
+    if tile is None or not backend.startswith("cute"):
         return tile
     from moe_decode_kernels.kernels.gemm_cute import CuteCfg
     return tuple(CuteCfg(**c) for c in tile)
@@ -317,7 +324,8 @@ def cmd_tune(args, dev):
 
 def variants(backend, tuned, M, label):
     """(label, tile) pairs: what ships, then the tiles tuned on the tuning split."""
-    out = [] if backend == "cute" else [(label, None)]
+    cute = backend.startswith("cute")
+    out = [] if cute else [(label, None)]
     for t in tuned:
         if t["args"]["backend"] != backend:
             continue
@@ -326,9 +334,9 @@ def variants(backend, tuned, M, label):
             print(f"!! {backend}: M={M} was not tuned")
             continue
         # A baseline may use any of its three best tiles; CuTe only its single best.
-        for i, r in enumerate(row["top"][:1 if backend == "cute" else 3]):
+        for i, r in enumerate(row["top"][:1 if cute else 3]):
             if r["tile"] is not None:
-                out.append((label if backend == "cute" else f"{label}+tuned{i + 1}",
+                out.append((label if cute else f"{label}+tuned{i + 1}",
                             restore(backend, r["tile"])))
     return out
 
