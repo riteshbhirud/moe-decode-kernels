@@ -25,7 +25,12 @@ import real_data as R
 from common import GraphTimer, copies_for_cold, environment, out_root, write_json
 
 NAMES = {"cute": "cute_decode_w4a16", "triton": "triton_decode_w4a16",
-         "marlin": "vllm_marlin_w4a16", "humming": "vllm_humming_w4a16"}
+         "marlin": "vllm_marlin_w4a16", "humming": "vllm_humming_w4a16",
+         # FlashInfer main (needs it on PYTHONPATH; see moe_decode_kernels/baselines/flashinfer_main.py)
+         "fi_frost_mxint4": "flashinfer_frost_mxint4_w4a16",
+         "fi_nvfp4": "flashinfer_sm80_nvfp4_w4a16"}
+# Backends whose weights are not our integers: checked against their own dequantized weights.
+OWN_WEIGHTS = {"fi_nvfp4": "NVFP4, FlashInfer's quantization of the BF16 checkpoint"}
 MAX_REL_ERR = 1.2e-2
 AUTO = (-1, -1, -1)
 
@@ -37,7 +42,8 @@ def load_layer(d: Path, layer: int, dev):
     from moe_decode_kernels.ref import quant as Q
     t = torch.load(d / f"L{layer}_weights.pt", map_location=dev)
     q = Q.quantize_moe(t["w13"].float(), t["w2"].float(), scale_dtype=torch.bfloat16)
-    return q, lambda k: MoEWeights.from_quant(q, top_k=k)
+    return q, lambda k, dense=False: MoEWeights.from_quant(
+        q, *((t["w13"], t["w2"]) if dense else ()), top_k=k)
 
 
 def load_split(d: Path, layer: int, split: str):
@@ -87,14 +93,23 @@ class Bench:
         return [statistics.median(r) for r in us], outs
 
 
-def reference(q, samples, dev):
-    """FP32 math on the dequantized weights; the only rounding is BF16 for the FC1 output."""
+def reference(q, samples, dev, dense=None):
+    """FP32 math on the dequantized weights; the only rounding is BF16 for the FC1 output.
+    `dense`: (w13, w2) to use instead of q's, for OWN_WEIGHTS backends."""
     import torch
 
     from moe_decode_kernels.ref.moe_ref import moe_ref
-    w13, w2 = q.dequant(torch.float32)
+    w13, w2 = dense or q.dequant(torch.float32)
     return [moe_ref(x.to(dev), w13, w2, i.to(dev), w.to(dev), intermediate_dtype=torch.bfloat16,
                     out_dtype=torch.float32) for x, i, w in samples]
+
+
+def own_weights(bench):
+    """An OWN_WEIGHTS backend's dequantized weights (FP32), dropped from its instances."""
+    dense = bench.insts[0].dense_reference()
+    for i in bench.insts:
+        i.drop_reference()
+    return dense
 
 
 def rel_errs(outs, refs):
@@ -215,7 +230,20 @@ def tune_humming(search, bench, M):
         best[part] = cfg0
 
 
-TUNERS = {"cute": tune_cute, "marlin": tune_marlin, "humming": tune_humming}
+def tune_tactics(search, bench, M):
+    """Every tactic the FlashInfer backend lists for this M, and its untuned default."""
+    import torch
+    dev, k = bench.dev, bench.k
+    probe = (torch.zeros(M, bench.H, dtype=torch.bfloat16, device=dev),
+             torch.arange(M * k, dtype=torch.int32, device=dev).reshape(M, k) % 64,
+             torch.full((M, k), 1 / k, dtype=torch.float32, device=dev))
+    search(None, "stock")
+    for t in bench.insts[0].tactics(*probe):
+        search(list(t), "grid")
+
+
+TUNERS = {"cute": tune_cute, "marlin": tune_marlin, "humming": tune_humming,
+          "fi_frost_mxint4": tune_tactics, "fi_nvfp4": tune_tactics}
 
 
 def restore(backend, tile):
@@ -231,10 +259,11 @@ def cmd_tune(args, dev):
     k = 6
     q, mk = load_layer(args.data, args.layers[0], dev)
     data, rows, log = load_split(args.data, args.layers[0], "tune"), [], []
-    bench = Bench(args.backend, mk(k), k, dev)
+    bench = Bench(args.backend, mk(k, args.backend in OWN_WEIGHTS), k, dev)
+    dense = own_weights(bench) if args.backend in OWN_WEIGHTS else None
     for M in args.M:
         samples = R.steps(data, M, args.samples, seed=1)
-        refs = reference(q, samples[:2], dev)
+        refs = reference(q, samples[:2], dev, dense)
         s = Search(bench, M, samples, refs, args.replays, time.time() + 60 * args.minutes_per_M)
         t0 = time.time()
         TUNERS[args.backend](s, bench, M)
@@ -304,8 +333,17 @@ def cmd_eval(args, dev):
             label = backend + (args.suffix if backend == "humming" else "")
             base = {"layer": layer, "backend": label, "shape": f"E{E}_N{N}_H{H}_k{k}",
                     "weights": "real"}
+            if backend in OWN_WEIGHTS:
+                base.update(weight_format=OWN_WEIGHTS[backend],
+                            reference="this backend's own dequantized weights")
             try:
-                bench = Bench(backend, mk(k), k, dev)
+                bench = Bench(backend, mk(k, backend in OWN_WEIGHTS), k, dev)
+                brefs = refs
+                if backend in OWN_WEIGHTS:
+                    dense = own_weights(bench)
+                    brefs = {kk: reference(q, inputs[kk][:args.check], dev, dense)
+                             for kk in refs}
+                    del dense
             except Exception as e:
                 rows.append({**base, "status": "error", "error": repr(e),
                              "trace": traceback.format_exc()[-2000:]})
@@ -319,7 +357,7 @@ def cmd_eval(args, dev):
                            "tile": json.loads(key(tile)), "distinct": distinct}
                     try:
                         us, outs = bench.time(tile, M, samples, args.replays, args.check)
-                        errs = rel_errs(outs, refs[routing, M])
+                        errs = rel_errs(outs, brefs[routing, M])
                         del outs
                         s = sorted(us)
                         row.update(
