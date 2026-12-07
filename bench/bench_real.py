@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Routed-experts layer of DeepSeek-V2-Lite on real weights, hidden states and routing.
+"""Routed-experts layer of a real MoE model on real weights, hidden states and routing.
 
   tune: search tiles for one backend on the tuning split (WikiText-2 validation documents).
   eval: time backends on the evaluation split (test documents, never seen by `tune`).
+
+Input modes (real_data.MODES): "independent" takes one token from each of M different documents,
+as batched decode does; "chain" takes M consecutive tokens of one sequence, as a speculative-
+decoding verifier sees an accepted draft. Both use the model's own router on that text.
 
 Both use the inputs recorded by real_data.py. Every row is one captured CUDA graph replayed over
 many decode steps, each with its own hidden states and routing, with L2 flushed before each replay
@@ -32,6 +36,14 @@ NAMES = {"cute": "cute_decode_w4a16", "triton": "triton_decode_w4a16",
 # Backends whose weights are not our integers: checked against their own dequantized weights.
 OWN_WEIGHTS = {"fi_nvfp4": "NVFP4, FlashInfer's quantization of the BF16 checkpoint"}
 MAX_REL_ERR = 1.2e-2
+# Hard token limits of a backend (more is rejected by the library). CuTe's kernel takes up to
+# 256 (token, expert) pairs; its backend declares 16 only because tiles were tuned up to 16.
+LIMIT = {"fi_frost_mxint4": 8}
+# Bytes per weight of each backend's own format, weights and scales only.
+INT4_G128 = 0.5 + 2 / 128            # INT4, BF16 scale per 128 (ours, Marlin, Humming)
+BPW = {"fi_frost_mxint4": 0.5 + 2 / 32,  # signed INT4, BF16 scale per 32
+       "fi_nvfp4": 0.5 + 1 / 16}         # E2M1, E4M3 scale per 16 (+ 8 bytes of FP32 per expert)
+EXPERT_EXTRA = {"fi_nvfp4": 8}
 AUTO = (-1, -1, -1)
 
 
@@ -53,8 +65,9 @@ def load_split(d: Path, layer: int, split: str):
     return t
 
 
-def weight_bytes(N, H):
-    return 3 * N * H * (0.5 + 2 / 128)
+def weight_bytes(N, H, backend=None):
+    """One expert's weights in the backend's own format (INT4 g128 by default)."""
+    return 3 * N * H * BPW.get(backend, INT4_G128) + EXPERT_EXTRA.get(backend, 0)
 
 
 class Bench:
@@ -65,6 +78,7 @@ class Bench:
 
         from moe_decode_kernels.backend import get
         self.backend, self.k, self.dev, self.H = backend, k, dev, weights.H
+        self.E, self.N = weights.E, weights.N
         pe = weight_bytes(weights.N, weights.H)
         n = copies_for_cold(k * pe, 1.6 * weights.E * pe, 0.6 * torch.cuda.mem_get_info()[0])
         cls = get(NAMES[backend])
@@ -178,8 +192,9 @@ def tune_marlin(search, bench, M):
 
 def tune_humming(search, bench, M):
     """Humming ships heuristics but no tuner, so this searches its tuning-config fields."""
-    from moe_decode_kernels.ref.moe_ref import SHAPES
-    E, N, H, k = SHAPES["E64_N1408_H2048_k6"]
+    import torch
+    E, N, H, k = bench.E, bench.N, bench.H, bench.k
+    SMS = torch.cuda.get_device_properties(bench.dev).multi_processor_count
     search(None, "stock")
     stock = bench.insts[0].stock_tile(M * k)
     rows = {"fc1": 2 * N, "fc2": H}
@@ -188,7 +203,7 @@ def tune_humming(search, bench, M):
     def sized(part, cfg):
         """num_sms as Humming sets it: the whole GPU with stream-K, else one wave of tiles."""
         n = rows[part] // cfg["block_shape"][1] * pairs
-        sms = 108 if cfg["use_stream_k"] else min(108, -(-n // cfg["num_ctas_per_sm"]))
+        sms = SMS if cfg["use_stream_k"] else min(SMS, -(-n // cfg["num_ctas_per_sm"]))
         return {**cfg, "num_sms": sms}
 
     def shapes(part):
@@ -235,7 +250,7 @@ def tune_tactics(search, bench, M):
     import torch
     dev, k = bench.dev, bench.k
     probe = (torch.zeros(M, bench.H, dtype=torch.bfloat16, device=dev),
-             torch.arange(M * k, dtype=torch.int32, device=dev).reshape(M, k) % 64,
+             torch.arange(M * k, dtype=torch.int32, device=dev).reshape(M, k) % bench.E,
              torch.full((M, k), 1 / k, dtype=torch.float32, device=dev))
     search(None, "stock")
     for t in bench.insts[0].tactics(*probe):
@@ -256,13 +271,17 @@ def restore(backend, tile):
 
 def cmd_tune(args, dev):
     import torch
-    k = 6
     q, mk = load_layer(args.data, args.layers[0], dev)
     data, rows, log = load_split(args.data, args.layers[0], "tune"), [], []
+    k = data["ids"].shape[-1]
     bench = Bench(args.backend, mk(k, args.backend in OWN_WEIGHTS), k, dev)
     dense = own_weights(bench) if args.backend in OWN_WEIGHTS else None
+    sample = R.MODES[args.mode]
     for M in args.M:
-        samples = R.steps(data, M, args.samples, seed=1)
+        if M > LIMIT.get(args.backend, M):
+            print(f"M={M}: above {args.backend}'s limit of {LIMIT[args.backend]} tokens, skipped")
+            continue
+        samples = sample(data, M, args.samples, seed=1)
         refs = reference(q, samples[:2], dev, dense)
         s = Search(bench, M, samples, refs, args.replays, time.time() + 60 * args.minutes_per_M)
         t0 = time.time()
@@ -272,7 +291,7 @@ def cmd_tune(args, dev):
         if not ok:
             raise RuntimeError(f"no tile worked, e.g. {errors[:2]}")
         # Time the best few again on more steps before choosing.
-        more = R.steps(data, M, 4 * args.samples, seed=2)
+        more = sample(data, M, 4 * args.samples, seed=2)
         for r in ok[:args.top]:
             t, _ = bench.time(restore(args.backend, r["tile"]), M, more, args.replays)
             r["final_us"] = statistics.median(t)
@@ -288,7 +307,8 @@ def cmd_tune(args, dev):
               f"{key(top[0]['tile'])}", flush=True)
         # Saved after every M, so a lost job keeps what it finished.
         write_json(args.out, {"kind": "tune_real", "env": environment(), "args": vars(args),
-                              "weights": "real", "routing": "real", "split": "tune", "rows": rows,
+                              "weights": "real", "routing": "real", "mode": args.mode,
+                              "split": "tune", "rows": rows,
                               "log": log})
     torch.cuda.empty_cache()
 
@@ -313,26 +333,44 @@ def variants(backend, tuned, M, label):
     return out
 
 
+def input_stats(samples, E):
+    """Per step: distinct experts touched and tokens per touched expert (descending)."""
+    import torch
+    counts = []
+    for _, i, _ in samples:
+        c = torch.bincount(i.flatten().long().cpu(), minlength=E)
+        counts.append(sorted(c[c > 0].tolist(), reverse=True))
+    return {"distinct": [len(c) for c in counts], "tokens_per_expert": counts}
+
+
 def cmd_eval(args, dev):
     import torch
-    k, rows = 6, []
+    rows, inputs_log = [], []
     tuned = [json.load(open(p)) for p in args.tuned]
     peak = json.load(open(args.copy_bw))["peak_measured_gbps"] if args.copy_bw else None
     for layer in args.layers:
         q, mk = load_layer(args.data, layer, dev)
         E, N, H = q.q13.shape[0], q.q13.shape[1] // 2, q.q13.shape[2]
         data = load_split(args.data, layer, "eval")
-        steps = {M: R.steps(data, M, args.samples, seed=3) for M in args.M}
-        inputs = {("real", M): s for M, s in steps.items()}
-        for M, s in steps.items():  # same hidden states and weights, only the ids are random
-            inputs["random", M] = [(x, r, w) for (x, _, w), r in zip(
-                s, R.random_ids(M, args.samples, E, k, 3))]
-        refs = {kk: reference(q, inputs[kk][:args.check], dev)
-                for kk in inputs if kk[0] in args.routing}
+        k = data["ids"].shape[-1]
+        # (mode, routing, M) -> steps. Random routing keeps the hidden states and weights of the
+        # independent steps and replaces only the ids.
+        inputs = {}
+        for mode, M in itertools.product(args.modes, args.M):
+            s = R.MODES[mode](data, M, args.samples, seed=3)
+            if "real" in args.routing or mode == "chain":
+                inputs[mode, "real", M] = s
+            if "random" in args.routing and mode == "independent":
+                inputs[mode, "random", M] = [(x, r, w) for (x, _, w), r in zip(
+                    s, R.random_ids(M, args.samples, E, k, 3))]
+        for (mode, routing, M), s in inputs.items():
+            inputs_log.append({"layer": layer, "mode": mode, "routing": routing, "M": M,
+                               "pairs": M * k, **input_stats(s, E)})
+        refs = {kk: reference(q, s[:args.check], dev) for kk, s in inputs.items()}
         for backend in args.backends:
             label = backend + (args.suffix if backend == "humming" else "")
             base = {"layer": layer, "backend": label, "shape": f"E{E}_N{N}_H{H}_k{k}",
-                    "weights": "real"}
+                    "weights": "real", "bytes_per_weight": BPW.get(backend, INT4_G128)}
             if backend in OWN_WEIGHTS:
                 base.update(weight_format=OWN_WEIGHTS[backend],
                             reference="this backend's own dequantized weights")
@@ -349,44 +387,55 @@ def cmd_eval(args, dev):
                              "trace": traceback.format_exc()[-2000:]})
                 print(f"!! L{layer} {label}: {e!r}", flush=True)
                 continue
-            for routing, M in itertools.product(args.routing, args.M):
-                samples = inputs[routing, M]
+            for (mode, routing, M), samples in inputs.items():
+                if M > LIMIT.get(backend, M):
+                    rows.append({**base, "M": M, "mode": mode, "routing": routing,
+                                 "status": "unsupported",
+                                 "reason": f"{backend} takes at most {LIMIT[backend]} tokens"})
+                    continue
                 distinct = [int(i.unique().numel()) for _, i, _ in samples]
                 for name, tile in variants(backend, tuned, M, label):
-                    row = {**base, "config": name, "M": M, "routing": routing, "cache": "cold",
-                           "tile": json.loads(key(tile)), "distinct": distinct}
+                    row = {**base, "config": name, "M": M, "mode": mode, "routing": routing,
+                           "cache": "cold", "tile": json.loads(key(tile)), "distinct": distinct}
                     try:
                         us, outs = bench.time(tile, M, samples, args.replays, args.check)
-                        errs = rel_errs(outs, brefs[routing, M])
+                        errs = rel_errs(outs, brefs[mode, routing, M])
                         del outs
                         s = sorted(us)
+                        wb = weight_bytes(N, H, backend)
                         row.update(
                             status="ok" if max(errs) <= MAX_REL_ERR else "failed_check",
                             us=[round(v, 3) for v in us], median_us=statistics.median(us),
                             p10_us=s[len(s) // 10], p90_us=s[9 * len(s) // 10],
                             rel_err_max=max(errs), replays=args.replays,
                             weight_copies=len(bench.insts),
+                            # unique-expert weight bytes over time, in this backend's format
+                            weight_GBps=statistics.median(
+                                d * wb / u / 1e3 for d, u in zip(distinct, us)),
                             read_GBps=statistics.median(
-                                (d * weight_bytes(N, H) + M * k * (6 * H + 2 * N)) / u / 1e3
+                                (d * wb + M * k * (6 * H + 2 * N)) / u / 1e3
                                 for d, u in zip(distinct, us)))
                         if peak:
-                            row["pct_copy_bw"] = 100 * row["read_GBps"] / peak
-                        print(f"L{layer:<2d} {routing:6s} M={M:<2d} {name:22s} "
+                            row["pct_copy_bw"] = 100 * row["weight_GBps"] / peak
+                        print(f"L{layer:<2d} {mode[:5]:5s} {routing:6s} M={M:<2d} {name:24s} "
                               f"{row['median_us']:7.1f} us ({row['p10_us']:.1f}-"
                               f"{row['p90_us']:.1f})  distinct {statistics.mean(distinct):5.1f}  "
-                              f"rel {max(errs):.1e}  {row['status']}", flush=True)
+                              f"{row['weight_GBps']:6.0f} GB/s  rel {max(errs):.1e}  "
+                              f"{row['status']}", flush=True)
                     except Exception as e:
                         row.update(status="error", error=repr(e),
                                    trace=traceback.format_exc()[-2000:])
-                        print(f"!! L{layer} {routing} M={M} {name}: {e!r}"[:300], flush=True)
+                        print(f"!! L{layer} {mode} {routing} M={M} {name}: {e!r}"[:300], flush=True)
                     rows.append(row)
             del bench
             gc.collect()
             torch.cuda.empty_cache()
         write_json(args.out, {"kind": "bench_real", "env": environment(), "args": vars(args),
                               "copy_bw_gbps": peak, "split": "eval",
-                              "bytes_model": "INT4 weights and scales of each distinct expert "
-                              "once, plus activation reads", "rows": rows})
+                              "bytes_model": "weight_GBps: weights and scales of each distinct "
+                              "expert once, in the backend's own format, over the time. "
+                              "read_GBps adds activation reads",
+                              "inputs": inputs_log, "rows": rows})
 
 
 def main(argv=None) -> int:
@@ -397,12 +446,13 @@ def main(argv=None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--data", type=Path, default=out_root() / "real")
         p.add_argument("--M", type=int, nargs="+", default=[1, 2, 3, 4, 8, 16])
+        p.add_argument("--samples", type=int, default=12 if name == "tune" else 64)
         p.add_argument("--replays", type=int, default=3)
         p.add_argument("--out", type=Path, required=True)
         if name == "tune":
             p.add_argument("--backend", required=True, choices=list(TUNERS))
             p.add_argument("--layers", type=int, nargs=1, default=[13])
-            p.add_argument("--samples", type=int, default=12)
+            p.add_argument("--mode", default="independent", choices=list(R.MODES))
             p.add_argument("--top", type=int, default=6)
             p.add_argument("--minutes-per-M", type=float, default=12)
         else:
@@ -410,7 +460,7 @@ def main(argv=None) -> int:
             p.add_argument("--layers", type=int, nargs="+", default=[1, 7, 13, 20, 26])
             p.add_argument("--routing", nargs="+", default=["real", "random"],
                            choices=["real", "random"])
-            p.add_argument("--samples", type=int, default=64)
+            p.add_argument("--modes", nargs="+", default=["independent"], choices=list(R.MODES))
             p.add_argument("--check", type=int, default=8, help="steps checked against the reference")
             p.add_argument("--tuned", type=Path, nargs="*", default=[])
             p.add_argument("--suffix", default="", help="label suffix for this Humming build")

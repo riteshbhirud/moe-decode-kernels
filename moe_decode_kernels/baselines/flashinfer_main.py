@@ -54,6 +54,28 @@ def up_gate(t: torch.Tensor, N: int) -> torch.Tensor:
     return torch.cat([t[:, N:], t[:, :N]], dim=1).contiguous()
 
 
+def nvfp4_quantize(w: torch.Tensor, device):
+    """FlashInfer's NVFP4 quantization of [E, R, K] weights, one global scale per expert matrix
+    (as in its SM80 tests): E2M1 codes uint8 [E, R, K/2], E4M3 scales as uint8 [E, R, K/16], and
+    the dequantizing global scale FP32 [E]."""
+    import flashinfer
+    w = w.to(device, torch.bfloat16)
+    gs = 448 * 6 / w.float().abs().amax((1, 2)).clamp_min(1e-12)
+    c, s = zip(*(flashinfer.fp4_quantize(w[e], gs[e:e + 1], 16, is_sf_swizzled_layout=False)
+                 for e in range(w.shape[0])))
+    codes = torch.stack([v.view(torch.uint8) for v in c])
+    sfs = torch.stack([v.view(torch.uint8).reshape(w.shape[1], -1) for v in s])
+    return codes, sfs, (1 / gs).float().contiguous()
+
+
+def nvfp4_dequant(codes, sfs, g, dtype=torch.float32):
+    """The weights those codes and scales stand for: E2M1 value x E4M3 scale x global scale."""
+    lut = torch.tensor(E2M1, device=codes.device)
+    v = lut[torch.stack((codes & 15, codes >> 4), -1).flatten(-2).long()]
+    s = sfs.view(torch.float8_e4m3fn).float().repeat_interleave(16, -1)
+    return (v * s * g.to(codes.device)[:, None, None]).to(dtype)
+
+
 class _FiMain(Experts):
     weight_format = "w4a16"
     priority = 500
@@ -128,7 +150,6 @@ class FlashInferSm80Nvfp4(_FiMain):
     max_tokens = 256
 
     def prepare(self, weights: MoEWeights, device):
-        import flashinfer
         import flashinfer.fused_moe as fm
         from flashinfer.fused_moe.prepare import W4A16_SM80_TACTICS
         assert weights.w13 is not None, "needs the BF16 weights: NVFP4 is quantized from them"
@@ -136,14 +157,7 @@ class FlashInferSm80Nvfp4(_FiMain):
         self.N, self.H, self.E = N, weights.H, E
         codes, sfs, gscale = {}, {}, {}
         for name, w in (("w1", up_gate(weights.w13, N)), ("w2", weights.w2)):
-            w = w.to(device, torch.bfloat16)
-            gs = 448 * 6 / w.float().abs().amax((1, 2)).clamp_min(1e-12)
-            c, s = zip(*(flashinfer.fp4_quantize(w[e], gs[e:e + 1], 16,
-                                                 is_sf_swizzled_layout=False)
-                         for e in range(E)))
-            codes[name] = torch.stack([v.view(torch.uint8) for v in c])
-            sfs[name] = torch.stack([v.view(torch.uint8).reshape(w.shape[1], -1) for v in s])
-            gscale[name] = (1 / gs).float().contiguous()
+            codes[name], sfs[name], gscale[name] = nvfp4_quantize(w, device)
         f8 = torch.float8_e4m3fn
         rec = fm.prepare_sm80_nvfp4_weights(
             codes["w1"], sfs["w1"].view(f8), gscale["w1"], codes["w2"], sfs["w2"].view(f8),
@@ -156,15 +170,9 @@ class FlashInferSm80Nvfp4(_FiMain):
 
     def dense_reference(self):
         """This backend's own weights, dequantized, as FP32 (w13 [gate; up], w2)."""
-        lut = torch.tensor(E2M1, device=self.r1.device)
-        out = {}
-        for name in ("w1", "w2"):
-            c, sf = self._codes[name], self._sfs[name]
-            v = lut[torch.stack((c & 15, c >> 4), -1).flatten(-2).long()]
-            s = sf.view(torch.float8_e4m3fn).float().repeat_interleave(16, -1)
-            g = self.a1 if name == "w1" else self.a2
-            out[name] = v * s * g[:, None, None]
-        return up_gate(out["w1"], self.N), out["w2"]
+        w1 = nvfp4_dequant(self._codes["w1"], self._sfs["w1"], self.a1)
+        w2 = nvfp4_dequant(self._codes["w2"], self._sfs["w2"], self.a2)
+        return up_gate(w1, self.N), w2
 
     def drop_reference(self):
         self._codes = self._sfs = None
