@@ -63,12 +63,13 @@ def software(f):
             + f", CUDA {e['torch_cuda']}, driver {e['gpu']['driver_version']}.")
 
 
-def real_rows(files, routing):
+def real_rows(files, routing, mode="independent"):
     """{(label, config, M): {layer: [us per step]}}"""
     out = {}
     for f in files:
         for r in load(f)["rows"]:
-            if r.get("status") == "ok" and r["routing"] == routing:
+            if (r.get("status") == "ok" and r["routing"] == routing
+                    and r.get("mode", "independent") == mode):
                 out.setdefault((r["backend"], r["config"], r["M"]), {})[r["layer"]] = r["us"]
     return out
 
@@ -150,6 +151,111 @@ def real_tables(d, out):
     out += [f"Rows that failed or were rejected: {len(bad)}."] + [
         f"- layer {r['layer']} {r['routing']} M={r['M']} {r['config']}: {r['status']} "
         f"{str(r.get('error', r.get('rel_err_max')))[:160]}" for r in bad if "M" in r] + [""]
+
+
+VGROUPS = [("CuTe", "cute", "tuned"), ("Triton", "triton", "stock"),
+           ("Marlin, best", "marlin", "best"), ("Humming 0.1.20, best", "humming", "best"),
+           ("Humming main, best", "humming_main", "best"),
+           ("Frost MXINT4, best", "fi_frost_mxint4", "best"),
+           ("FlashInfer NVFP4, best", "fi_nvfp4", "best")]
+EXPERT_EXTRA = {"fi_nvfp4": 8}  # FP32 global scales of FC1 and FC2, bytes per expert
+MODE_TITLE = {"chain": "Verification shapes: M consecutive tokens of one sequence",
+              "independent": "Control: M independent tokens from M documents"}
+
+
+def verify_tables(d, out):
+    """Speculative-decoding verification shapes (bench_real.py --modes chain independent)."""
+    files = sorted(d.glob("verify_eval*.json"))
+    if not files:
+        return
+    js = [load(f) for f in files]
+    allrows = [r for j in js for r in j["rows"]]
+    inputs = next(j["inputs"] for j in js if j.get("inputs"))
+    peak = js[0]["copy_bw_gbps"]
+    for shape in sorted({r["shape"] for r in allrows if "shape" in r}):
+        E, N, H, k = (int(v[1:]) for v in shape.split("_"))
+        out += [f"## Verification shapes, {shape}", "",
+                "Real weights, hidden states and router; held-out text. **chain**: each step is M "
+                "consecutive tokens of one sequence, as a speculative-decoding verifier sees an "
+                "accepted draft. **independent** (control): one token from each of M documents, as "
+                "batched decode sees them. Same layers, steps and timing method (cold L2, CUDA graph "
+                "replays) for every backend. Tiles of every backend were tuned on chain inputs of "
+                "the tuning split (other text). \"Best\" is the fastest of the stock tile and three "
+                "tuned tiles, chosen on these same steps, which favours the baseline; Triton runs its "
+                "stock configuration. n/a: the backend does not take this many tokens.", ""]
+        for mode in ("chain", "independent"):
+            rows, bad = {}, set()
+            for r in allrows:
+                if r.get("shape") != shape or r.get("mode") != mode or r.get("routing") != "real":
+                    continue
+                if r.get("status") == "ok":
+                    rows.setdefault((r["backend"], r["config"], r["M"]), {})[r["layer"]] = r
+                elif r.get("status") == "unsupported":
+                    bad.add((r["backend"], r["M"]))
+            if not rows:
+                continue
+            us = {kk: {lay: r["us"] for lay, r in v.items()} for kk, v in rows.items()}
+            layers = sorted({lay for v in rows.values() for lay in v})
+            Ms = sorted({kk[2] for kk in rows})
+            t_body, b_body = [], []
+            for M in Ms:
+                sel = [(g, lab, pick(us, lab, kind, M)) for g, lab, kind in VGROUPS]
+                tcells, bcells = [], []
+                for g, lab, p in sel:
+                    if not p:
+                        tcells.append("n/a" if (lab, M) in bad else "-")
+                        bcells.append(tcells[-1])
+                        continue
+                    tcells.append(f"{pooled(p[1]):.1f}")
+                    rr = rows[lab, p[0], M]
+                    wb = 3 * N * H * rr[layers[0]]["bytes_per_weight"] + EXPERT_EXTRA.get(lab, 0)
+                    gbps = statistics.median(d_ * wb / u / 1e3 for r in rr.values()
+                                             for d_, u in zip(r["distinct"], r["us"]))
+                    bcells.append(f"{gbps:.0f} ({100 * gbps / peak:.0f}%)")
+                got = {g: p for g, _, p in sel if p}
+                base = {g: p for g, p in got.items() if g not in ("CuTe", "Triton")}
+                fast, rel = "-", "-"
+                if "CuTe" in got and base:
+                    fast = min(base, key=lambda g: pooled(base[g][1]))
+                    rel = f"{100 * (paired(got['CuTe'][1], base[fast][1]) - 1):+.1f}%"
+                t_body.append([M, *tcells, fast, rel])
+                b_body.append([M, *bcells])
+            heads = [g for g, _, _ in VGROUPS]
+            src = source(*[f for f, j in zip(files, js)
+                           if any(r.get("shape") == shape for r in j["rows"])])
+            out += [f"### {MODE_TITLE[mode]}: median us", "",
+                    f"Median over {len(layers)} layers ({', '.join(map(str, layers))}) x "
+                    f"{len(next(iter(us.values()))[layers[0]])} steps. The last column compares "
+                    "step by step; negative means CuTe is faster.", "",
+                    table(["M", *heads, "Fastest baseline", "CuTe vs fastest"], t_body), "",
+                    f"### {MODE_TITLE[mode]}: effective weight bandwidth", "",
+                    "GB/s = bytes of the distinct experts' weights and scales in each backend's own "
+                    "format (INT4 g128: 0.516 B/weight; MXINT4 K32: 0.5625; NVFP4: 0.5625 plus 8 B "
+                    f"per expert) / time, median over steps. In brackets: share of the "
+                    f"{peak:.0f} GB/s measured copy bandwidth.", "",
+                    table(["M", *heads], b_body), "", src, ""]
+        body = []
+        for M in sorted({r["M"] for r in inputs}):
+            cells = [M, M * k]
+            for mode in ("chain", "independent"):
+                st = [r for r in inputs if r["M"] == M and r["mode"] == mode
+                      and r["routing"] == "real"]
+                if not st:
+                    cells += ["-"] * 3
+                    continue
+                dist = [v for r in st for v in r["distinct"]]
+                tpe = [c for r in st for step in r["tokens_per_expert"] for c in step]
+                top = [step[0] for r in st for step in r["tokens_per_expert"]]
+                cells += [f"{statistics.mean(dist):.1f}", f"{statistics.mean(tpe):.2f}",
+                          f"{statistics.mean(top):.1f}"]
+            body.append(cells)
+        out += [f"### Routing of these inputs, {shape}", "",
+                "Per step, averaged over the evaluated layers and steps: distinct experts touched, "
+                "tokens per touched expert, and tokens on the busiest expert.", "",
+                table(["M", "(token, expert) pairs", "Chain: distinct experts",
+                       "Chain: tokens per expert", "Chain: busiest expert",
+                       "Independent: distinct experts", "Independent: tokens per expert",
+                       "Independent: busiest expert"], body), "", src, ""]
 
 
 def routing_table(d, out):
@@ -283,14 +389,16 @@ def nsys_table(d, out):
             + (f" Analysis by `bench/nsys_layers.py` at commit {a['head'][:7]}." if a else ""), ""]
 
 
-def model_tables(d, out):
-    f = d / "model_correct.json"
+def model_tables(d, out, name="model_correct.json", title=""):
+    f = d / name
     if f.exists():
         j = load(f)
         kinds = {}
         for r in j["layer_rows"]:
             kinds.setdefault((r["what"], r["a"], r["b"]), []).append(r)
-        what = {"quantization": "INT4 quantization only", "kernel": "Kernel error only",
+        q_label = ("Quantization only" if any("nvfp4" in r["a"] for r in j["layer_rows"])
+                   else "INT4 quantization only")
+        what = {"quantization": q_label, "kernel": "Kernel error only",
                 "total": "Both", "hf_bf16_rounding": "Rounding in HF's own BF16 layer"}
         body = [[what[k[0]], k[1], k[2],
                  f"{statistics.median(r['rel_err_routed'] for r in v):.2e}",
@@ -299,14 +407,29 @@ def model_tables(d, out):
                  f"{max(r['worst_token_rel_err_routed'] for r in v):.2e}"]
                 for k, v in sorted(kinds.items(), key=lambda kv: list(what).index(kv[0][0]))]
         n = len({r["layer"] for r in j["layer_rows"]})
-        out += ["## Layer output error in the real model", "",
+        out += [f"## {title}Layer output error in the real model", "",
                 f"Relative L2 error of the routed-expert output, {n} MoE layers, "
                 f"{j['layer_tokens']} tokens, each layer fed the unmodified model's hidden states. "
                 "Weights and routing: real. `int4_dequant_fp32_math` is the reference: the same INT4 "
-                "integers and scales, dequantized, in FP32 arithmetic.", "",
+                "integers and scales, dequantized, in FP32 arithmetic." + (
+                    " `nvfp4_dequant_fp32_math` is FlashInfer's NVFP4 quantization of the same BF16 "
+                    "weights, dequantized the same way; `fi_nvfp4` is FlashInfer's kernel on those "
+                    "NVFP4 weights." if any("nvfp4" in r["a"] for r in j["layer_rows"]) else ""),
+                "",
                 table(["What differs", "Output", "Compared with", "Median over layers", "Worst layer",
                        "Median, with shared experts added", "Worst single token"], body), "",
-                source(f), "", "## Whole model: perplexity and logits", "",
+                source(f), ""]
+        quant = {k[1]: {r["layer"]: r["rel_err_routed"] for r in v}
+                 for k, v in kinds.items() if k[0] == "quantization"}
+        if len(quant) > 1:
+            names, lays = sorted(quant), sorted(next(iter(quant.values())))
+            out += [f"### {title}Quantization error per layer", "",
+                    "Relative L2 error of the routed-expert output against the same layer with BF16 "
+                    "weights (`bf16_weights_fp32_math`), on the unmodified model's hidden states.",
+                    "", table(["Layer", *[f"`{n}`" for n in names]],
+                              [[lay, *[f"{quant[n][lay]:.3e}" for n in names]] for lay in lays]),
+                    "", source(f), ""]
+        out += [f"## {title}Whole model: perplexity and logits", "",
                 f"All {n} MoE layers replaced at once. {j['predicted_tokens']} predicted tokens of "
                 "held-out WikiText-2.", "",
                 table(["Routed experts", "Perplexity"],
@@ -446,6 +569,11 @@ def build(root=ROOT) -> str:
     cute_holdout_table(d2, out)
     model_tables(d2, out)
     nsys_table(d2, out)
+    d3 = root / "gpu_day3"
+    if d3.exists():
+        out += ["# Speculative-decoding verification shapes", ""]
+        verify_tables(d3, out)
+        model_tables(d3, out, "model_quality.json", "NVFP4 against INT4 g128: ")
     synthetic_tables(d2, d1, out)
     byte_table(out)
     return "\n".join(out).rstrip() + "\n"
