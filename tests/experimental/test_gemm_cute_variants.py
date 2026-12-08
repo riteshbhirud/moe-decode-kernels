@@ -17,15 +17,16 @@ E64, E128, SMALL = (64, 1408, 2048, 6), (128, 768, 2048, 8), (8, 128, 1024, 2)
 VARIANTS = [(False, True), (True, False), (True, True)]  # (record, cp_async)
 
 
-def test_record_round_trip():
+@pytest.mark.parametrize("K", [128, 384])
+def test_record_round_trip(K):
     g = torch.Generator().manual_seed(0)
-    q, s = Q.quantize_rtn(torch.randn(3, 64, 384, generator=g))
+    q, s = Q.quantize_rtn(torch.randn(3, 64, K, generator=g))
     s = s.to(torch.bfloat16)
     rec = Q.pack_record(q, s)
-    assert rec.shape == (3, 4, 3, 264) and rec.dtype == torch.int32
+    assert rec.shape == (3, 4, K // 128, 264) and rec.dtype == torch.int32
     q2, s2 = Q.unpack_record(rec)
     assert torch.equal(q2, q) and torch.equal(s2, s)
-    assert torch.equal(rec[..., :256].reshape(3, 4, 6, 32, 4), Q.pack_mma(q))
+    assert torch.equal(rec[..., :256].reshape(3, 4, K // 64, 32, 4), Q.pack_mma(q))
 
 
 needs_cutlass = pytest.mark.skipif(importlib.util.find_spec("cutlass") is None,

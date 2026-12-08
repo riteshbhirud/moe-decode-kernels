@@ -140,7 +140,8 @@ def pack_record(q: torch.Tensor, s: torch.Tensor) -> torch.Tensor:
         raise ValueError("pack_record needs K % 128 == 0 and one BF16 scale per 128")
     codes = pack_mma(q).reshape(*lead, r // 16, k // 128, 256)
     sc = s.reshape(*lead, r // 16, 16, k // 128)[..., _REC_ROWS, :].transpose(-1, -2)
-    sc = sc.contiguous().view(torch.int32)
+    # flatten first: a size-1 group dim can keep a stride that view() rejects
+    sc = sc.contiguous().reshape(-1, 16).view(torch.int32).reshape(*lead, r // 16, k // 128, 8)
     return torch.cat([codes, sc], dim=-1).contiguous()
 
 
