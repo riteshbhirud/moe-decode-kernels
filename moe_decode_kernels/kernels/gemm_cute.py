@@ -188,7 +188,7 @@ class _Gemm:
         smem = SmemAllocator()
         sx = smem.allocate(self.cfg.tokens * self.K * 2, 16).toint()
         ring = None
-        if self.cfg.cp_async:
+        if cutlass.const_expr(self.cfg.cp_async):  # a trace-time choice, not a runtime branch
             ring = smem.allocate(self.cfg.warps * (self.ahead + 1) * SLOT_BYTES, 16).toint()
         e, pairs_at, count = self._route(ids, slot, tid, smem)
         for first in range(0, count, self.cfg.tokens):
