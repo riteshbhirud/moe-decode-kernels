@@ -7,7 +7,7 @@ import os
 import torch
 
 from ..ref.moe_ref import moe_ref
-from ..ref.quant import pack_kmajor, pack_mma, pack_scales_mma
+from ..ref.quant import pack_kmajor, pack_mma, pack_record, pack_scales_mma
 from .base import Experts, MoEWeights
 from .registry import register
 
@@ -138,6 +138,21 @@ class CuteDecodeW4A16(Experts):
         fc1, fc2 = self.tile or (None, None)
         return moe_forward(x, self.w13, self.s13, self.w2, self.s2, topk_ids, topk_weights,
                            fc1=fc1, fc2=fc2)
+
+
+@register
+class CuteDecodeW4A16Record(CuteDecodeW4A16):
+    """Experimental: the CuTe kernels on the record layout (codes and scales of each 16 x 128
+    tile together, quant.pack_record)."""
+    name = "cute_decode_w4a16_rec"
+    priority = 21
+
+    def prepare(self, weights: MoEWeights, device):
+        q = weights.quant
+        assert q.group_size == 128
+        self.w13, self.w2 = (pack_record(c, s.to(torch.bfloat16)).to(device)
+                             for c, s in ((q.q13, q.s13), (q.q2, q.s2)))
+        self.s13 = self.s2 = None
 
 
 class _TorchRef(Experts):

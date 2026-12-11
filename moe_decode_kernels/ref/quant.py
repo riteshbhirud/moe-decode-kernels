@@ -126,5 +126,34 @@ def pack_scales_mma(s: torch.Tensor) -> torch.Tensor:
     return torch.nn.functional.pad(s, (0, -s.shape[-1] % 8), value=1.0).contiguous()
 
 
+# Rows of a 16-row block in the order the record layout stores their scales: (0, 8), (1, 9), ...
+_REC_ROWS = [r for g in range(8) for r in (g, g + 8)]
+
+
+def pack_record(q: torch.Tensor, s: torch.Tensor) -> torch.Tensor:
+    """Experimental record layout. q [..., R, K] codes, s [..., R, K/128] BF16 scales ->
+    int32 [..., R/16, K/128, 264]: for each 16-row block and scale group, the group's two k64
+    blocks of pack_mma codes (256 words), then the 16 rows' scales (8 words) with rows g and g + 8
+    in word g (g in the low half)."""
+    *lead, r, k = q.shape
+    if k % 128 or s.shape[-1] != k // 128 or s.dtype != torch.bfloat16:
+        raise ValueError("pack_record needs K % 128 == 0 and one BF16 scale per 128")
+    codes = pack_mma(q).reshape(*lead, r // 16, k // 128, 256)
+    sc = s.reshape(*lead, r // 16, 16, k // 128)[..., _REC_ROWS, :].transpose(-1, -2)
+    # flatten first: a size-1 group dim can keep a stride that view() rejects
+    sc = sc.contiguous().reshape(-1, 16).view(torch.int32).reshape(*lead, r // 16, k // 128, 8)
+    return torch.cat([codes, sc], dim=-1).contiguous()
+
+
+def unpack_record(rec: torch.Tensor):
+    """Inverse of pack_record: (codes [..., R, K], scales [..., R, K/128] BF16)."""
+    *lead, rb, groups, _ = rec.shape
+    q = unpack_mma(rec[..., :256].reshape(*lead, rb, groups * 2, 32, 4))
+    sc = rec[..., 256:].contiguous().view(torch.bfloat16).transpose(-1, -2)
+    s = torch.empty_like(sc)
+    s[..., _REC_ROWS, :] = sc
+    return q, s.reshape(*lead, rb * 16, groups)
+
+
 def gptq_scales(s: torch.Tensor) -> torch.Tensor:
     return s.transpose(-1, -2).contiguous()

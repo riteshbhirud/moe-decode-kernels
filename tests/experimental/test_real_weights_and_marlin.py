@@ -155,3 +155,32 @@ def test_cute_parity_real(real, M):
     x, ids, tw = _real_inputs(d, M, torch.float32, seed=M)
     outs, ref = _marlin_vs_triton(d["w13"], d["w2"], x, ids, tw, ("cute_decode_w4a16",))
     assert_close(outs["cute_decode_w4a16"], ref, torch.bfloat16, f"cute real M={M}")
+
+
+@needs_gpu
+@needs_real
+@pytest.mark.real_weights
+@pytest.mark.parametrize("record,cp", [(False, True), (True, False), (True, True)])
+@pytest.mark.parametrize("M", [1, 2, 4, 8, 16])
+def test_cute_variants_real(real, M, record, cp):
+    """Experimental CuTe variants on real weights: against the dequantized reference, and
+    bitwise equal to the default kernel with the same tiles."""
+    from moe_decode_kernels.backend import MoEWeights, get
+    from moe_decode_kernels.kernels.gemm_cute import CuteCfg
+    d, q = real
+    x, ids, tw = _real_inputs(d, M, torch.float32, seed=M)
+    x, ids, tw = x.to(DEVICE, torch.bfloat16), ids.to(DEVICE).int(), tw.to(DEVICE).float()
+    tok = 1 if M == 1 else 2 if M == 2 else 4
+    mw = MoEWeights.from_quant(q, top_k=ids.shape[1])
+    outs = []
+    for name, c in (("cute_decode_w4a16", False),
+                    ("cute_decode_w4a16_rec" if record else "cute_decode_w4a16", cp)):
+        be = get(name)()
+        be.prepare(mw, DEVICE)
+        be.set_tile((CuteCfg(2, 4, tok, c), CuteCfg(2, 4, tok, c)))
+        outs.append(be.forward(x, ids, tw))
+    d13, d2 = q.dequant()
+    ref = moe_ref(x.cpu(), d13, d2, ids.cpu(), tw.cpu(), intermediate_dtype=torch.bfloat16,
+                  out_dtype=torch.float32)
+    assert_close(outs[1], ref, torch.bfloat16, f"cute variant record={record} cp={cp} M={M}")
+    assert torch.equal(outs[1], outs[0])

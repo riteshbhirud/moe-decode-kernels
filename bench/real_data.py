@@ -90,6 +90,28 @@ def random_ids(M: int, n: int, E: int, k: int, seed: int):
             for _ in range(n)]
 
 
+def chain_index(windows: int, length: int, M: int, n: int, seed: int):
+    """(sequences, positions), each [n, M]: n verification steps, each M consecutive tokens of one
+    sequence (one window at positions p0 .. p0 + M - 1), as a speculative-decoding verifier sees
+    an accepted draft chain."""
+    import torch
+    g = torch.Generator().manual_seed(seed * 1000 + M + 500)
+    w = torch.randint(windows, (n,), generator=g)
+    p0 = torch.randint(FIRST_POS, length - M + 1, (n,), generator=g)
+    return w[:, None].expand(-1, M), p0[:, None] + torch.arange(M)
+
+
+def chain_steps(data, M: int, n: int, seed: int):
+    """Like steps(), but each step is M consecutive tokens of one sequence."""
+    import torch
+    s, p = chain_index(data["ids"].shape[0], data["ids"].shape[1], M, n, seed)
+    return [(data["x"][a, b], data["ids"][a, b].to(torch.int32), data["w"][a, b].float())
+            for a, b in zip(s, p)]
+
+
+MODES = {"independent": steps, "chain": chain_steps}
+
+
 def distinct_stats(counts) -> dict:
     s = sorted(counts)
     return {"mean": sum(s) / len(s), "p10": s[len(s) // 10], "median": s[len(s) // 2],

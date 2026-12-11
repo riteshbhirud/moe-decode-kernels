@@ -24,7 +24,11 @@ from common import environment, write_json
 CHUNK = 16  # the CuTe kernel takes at most 16 tokens per call
 BACKENDS = {"cute": "cute_decode_w4a16", "triton": "triton_decode_w4a16",
             "marlin": "vllm_marlin_w4a16", "humming": "vllm_humming_w4a16",
-            "triton_bf16": "triton_decode_bf16", "vllm_triton_bf16": "vllm_triton_bf16"}
+            "triton_bf16": "triton_decode_bf16", "vllm_triton_bf16": "vllm_triton_bf16",
+            # FlashInfer main's SM80 NVFP4 kernel, on its own quantization of the BF16 weights
+            "fi_nvfp4": "flashinfer_sm80_nvfp4_w4a16"}
+# Variants that use the BF16 weights to make their own format (not our INT4 integers)
+OWN_FORMAT = {"fi_nvfp4"}
 
 
 def experts_f32(w13, w2, x, ids, w):
@@ -64,11 +68,22 @@ class Swapped:
                     ref = Q.QuantizedMoEWeights(*(t.cpu().pin_memory() for t in (
                         q.q13, q.s13, q.q2, q.s2)))  # 14 GB for all layers, so kept on the host
                     fns[v] = lambda x, ids, w, q=ref: self._dequant(q, x, ids, w).to(x.dtype)
+                elif v == "nvfp4_dequant_fp32_math":
+                    # FlashInfer's NVFP4 quantization of the same BF16 weights, the format its
+                    # SM80 kernel runs; codes and scales kept on the host like the INT4 ones
+                    from moe_decode_kernels.baselines.flashinfer_main import nvfp4_quantize
+                    nv = [tuple(t.cpu().pin_memory() for t in nvfp4_quantize(a, dev))
+                          for a in (w13, w2)]
+                    fns[v] = lambda x, ids, w, nv=nv: self._dequant_nvfp4(nv, x, ids, w).to(
+                        x.dtype)
                 else:
                     inst = get(BACKENDS[v])()
-                    inst.prepare(MoEWeights.from_quant(q, top_k=k)
+                    inst.prepare(MoEWeights.from_quant(q, w13, w2, top_k=k) if v in OWN_FORMAT
+                                 else MoEWeights.from_quant(q, top_k=k)
                                  if inst.weight_format == "w4a16"
                                  else MoEWeights.from_dense(w13, w2, top_k=k), dev)
+                    if v in OWN_FORMAT:
+                        inst.drop_reference()
                     fns[v] = lambda x, ids, w, inst=inst: self._chunks(inst, x, ids, w)
             del q
             self.fns[i] = fns
@@ -85,6 +100,15 @@ class Swapped:
         w13 = Q.dequantize(q.q13[u].to(x.device), q.s13[u].to(x.device), q.group_size,
                            torch.float32)
         w2 = Q.dequantize(q.q2[u].to(x.device), q.s2[u].to(x.device), q.group_size, torch.float32)
+        return experts_f32(w13, w2, x, inv, w)
+
+    @staticmethod
+    def _dequant_nvfp4(nv, x, ids, w):
+        from moe_decode_kernels.baselines.flashinfer_main import nvfp4_dequant
+        used, inv = ids.unique(return_inverse=True)
+        u = used.cpu()
+        w13, w2 = (nvfp4_dequant(c[u].to(x.device), s[u].to(x.device), g[u])
+                   for c, s, g in nv)
         return experts_f32(w13, w2, x, inv, w)
 
     @staticmethod
@@ -106,16 +130,20 @@ def correct(args, dev):
     import torch.nn.functional as F
     tok, model = R.load_model(dev)
     kernels = [b for b in args.backends if not b.endswith("bf16")]
-    names = ["hf_bf16", "bf16_weights_fp32_math", "int4_dequant_fp32_math", *kernels]
+    refs = ["int4_dequant_fp32_math"] + (["nvfp4_dequant_fp32_math"] if args.nvfp4 else [])
+    names = ["hf_bf16", "bf16_weights_fp32_math", *refs, *kernels]
+
+    def own(kn):  # the dequantized weights a kernel's output should match
+        return "nvfp4_dequant_fp32_math" if kn in OWN_FORMAT else "int4_dequant_fp32_math"
     sw = Swapped(model, names, dev)
     toks, owner = R.token_windows(tok, args.text_dir / R.SPLITS["eval"], args.windows, args.length)
     toks = toks.to(dev)
 
     # 1. Each layer alone, on the inputs the unmodified model gives it.
-    pairs = [("total", k, "hf_bf16") for k in ["int4_dequant_fp32_math", *kernels]]
-    pairs += [("quantization", "int4_dequant_fp32_math", "bf16_weights_fp32_math"),
-              ("hf_bf16_rounding", "hf_bf16", "bf16_weights_fp32_math")]
-    pairs += [("kernel", k, "int4_dequant_fp32_math") for k in kernels]
+    pairs = [("total", k, "hf_bf16") for k in [*refs, *kernels]]
+    pairs += [("quantization", r, "bf16_weights_fp32_math") for r in refs]
+    pairs += [("hf_bf16_rounding", "hf_bf16", "bf16_weights_fp32_math")]
+    pairs += [("kernel", k, own(k)) for k in kernels]
     layer_rows, inputs = [], {}
     hooks = []
     sw.use("hf_bf16")
@@ -170,11 +198,13 @@ def correct(args, dev):
                 "delta_nll_stderr": (d.std() / len(d) ** 0.5).item(),
                 "max_abs_logprob_diff": (logp[a] - logp[b]).abs().max().item()}
     ppl = {n: math.exp(v.mean().item()) for n, v in nll.items()}
-    cmp_pairs = [("hf_bf16_repeat", "hf_bf16"), ("bf16_weights_fp32_math", "hf_bf16"),
-                 ("int4_dequant_fp32_math", "bf16_weights_fp32_math"),
-                 ("int4_dequant_fp32_math", "hf_bf16")]
+    cmp_pairs = [("hf_bf16_repeat", "hf_bf16"), ("bf16_weights_fp32_math", "hf_bf16")]
+    for r in refs:
+        cmp_pairs += [(r, "bf16_weights_fp32_math"), (r, "hf_bf16")]
+    if args.nvfp4:
+        cmp_pairs += [("nvfp4_dequant_fp32_math", "int4_dequant_fp32_math")]
     for kn in kernels:
-        cmp_pairs += [(kn, "hf_bf16"), (kn, "int4_dequant_fp32_math")]
+        cmp_pairs += [(kn, "hf_bf16"), (kn, own(kn))]
     model_rows = [compare(a, b) for a, b in cmp_pairs]
     for n, v in ppl.items():
         print(f"perplexity {n:24s} {v:.4f}")
@@ -322,6 +352,9 @@ def main(argv=None) -> int:
                     choices=list(BACKENDS))
     ap.add_argument("--windows", type=int, default=16, help="correct: text windows for the logits")
     ap.add_argument("--layer-windows", type=int, default=4, help="correct: windows for layer errors")
+    ap.add_argument("--nvfp4", action="store_true",
+                    help="correct: add FlashInfer's NVFP4 quantization of the same BF16 weights "
+                    "(needs a FlashInfer with fp4_quantize on SM80)")
     ap.add_argument("--length", type=int, default=256)
     ap.add_argument("--prompts", type=int, default=4)
     ap.add_argument("--new-tokens", type=int, default=128)
