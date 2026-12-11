@@ -35,6 +35,7 @@ def _function(cubin: Path):
     names = [s.decode() if isinstance(s, bytes) else str(s) for s in names]
     k = [i for i, s in enumerate(names) if "kernel" in s]
     assert len(k) == 1, names
+    _check(drv.cuFuncLoad(fns[k[0]]))   # lazy module loading: load before querying attributes
     return fns[k[0]], names[k[0]]
 
 
