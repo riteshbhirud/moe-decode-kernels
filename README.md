@@ -98,6 +98,48 @@ Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInf
 
 <!-- /tables -->
 
+### CuTe default at M=1: cp.async weight loads
+
+The tables above were measured with the previous default, the register-ring kernel, at every M. Since job 3494341 the default at M=1 (this shape) loads weights with cp.async; other M are unchanged.
+
+<!-- tables: cp.async against the register ring and FlashInfer NVFP4, E64_N1408_H2048_k6 -->
+
+Real weights, hidden states and routing; held-out text; 5 layers (1, 7, 13, 20, 26) x 64 steps; cold L2. All three backends in one job, evaluated 3 times in separate processes on the same steps. Each cell: the median over the 3 repeats of the pooled median, and in brackets the range over repeats. CuTe tiles were tuned per variant on the tuning split (job 3484192); FlashInfer's tactic is its best on the tuning split, tuned the same way in this job. The new default is cp.async at M=1 and the register ring elsewhere. The comparison columns are step by step (negative: cp.async faster), with the layers where cp.async is faster, summed over repeats.
+
+**M independent tokens from M documents**, median us
+
+| M | CuTe default (new) | Register ring (previous default) | cp.async | FlashInfer NVFP4 | cp.async vs register ring | cp.async vs NVFP4 |
+|---|---|---|---|---|---|---|
+| 1 | 30.7 (30.7 to 30.7) | 35.3 (35.3 to 35.3) | 30.7 (30.7 to 30.7) | 33.5 (33.5 to 33.5) | -13.0% (-13.0% to -13.0%), 15/15 | -8.3% (-8.4% to -8.3%), 15/15 |
+| 2 | 46.7 (46.6 to 46.7) | 46.7 (46.6 to 46.7) | 46.2 (46.2 to 46.3) | 54.3 (54.1 to 54.4) | -1.2% (-1.3% to -1.2%), 14/15 | -12.3% (-12.4% to -12.3%), 15/15 |
+| 3 | 59.6 (59.5 to 59.6) | 59.6 (59.5 to 59.6) | 59.6 (59.6 to 59.8) | 69.4 (69.3 to 69.4) | +2.6% (+2.5% to +2.7%), 5/15 | -13.1% (-13.1% to -13.0%), 15/15 |
+| 4 | 79.2 (79.1 to 79.2) | 79.2 (79.1 to 79.2) | 78.7 (78.6 to 78.8) | 84.4 (84.4 to 84.7) | -3.3% (-3.5% to -3.2%), 15/15 | -6.8% (-6.9% to -6.8%), 15/15 |
+| 5 | 81.8 (81.7 to 81.8) | 81.8 (81.7 to 81.8) | 83.1 (83.0 to 83.1) | 95.2 (95.2 to 95.4) | +1.8% (+1.8% to +1.8%), 0/15 | -13.4% (-13.5% to -13.4%), 15/15 |
+| 6 | 89.0 (88.8 to 89.0) | 89.0 (88.8 to 89.0) | 89.2 (89.2 to 89.2) | 105.0 (104.8 to 105.0) | -0.9% (-0.9% to -0.9%), 6/15 | -14.8% (-14.8% to -14.8%), 15/15 |
+| 7 | 106.6 (106.6 to 106.7) | 106.6 (106.6 to 106.7) | 106.6 (106.5 to 106.6) | 114.9 (114.8 to 114.9) | -0.5% (-0.7% to -0.5%), 12/15 | -9.2% (-9.3% to -9.1%), 15/15 |
+| 8 | 112.2 (112.2 to 112.3) | 112.2 (112.2 to 112.3) | 114.8 (114.8 to 114.8) | 122.2 (122.1 to 122.4) | +3.0% (+3.0% to +3.0%), 1/15 | -6.2% (-6.3% to -6.2%), 15/15 |
+
+**M consecutive tokens of one sequence**, median us
+
+| M | CuTe default (new) | Register ring (previous default) | cp.async | FlashInfer NVFP4 | cp.async vs register ring | cp.async vs NVFP4 |
+|---|---|---|---|---|---|---|
+| 1 | 29.8 (29.8 to 29.8) | 34.3 (34.3 to 34.3) | 29.8 (29.8 to 29.8) | 32.9 (32.9 to 32.9) | -13.1% (-13.4% to -13.1%), 15/15 | -9.4% (-9.5% to -9.4%), 15/15 |
+| 2 | 44.4 (44.4 to 44.4) | 44.4 (44.4 to 44.4) | 43.0 (43.0 to 43.1) | 51.9 (51.9 to 52.0) | -3.4% (-3.4% to -3.3%), 15/15 | -15.7% (-15.9% to -15.7%), 15/15 |
+| 3 | 59.6 (59.6 to 59.6) | 59.6 (59.6 to 59.6) | 54.3 (54.1 to 54.3) | 62.6 (62.6 to 62.7) | -0.7% (-0.7% to -0.7%), 12/15 | -12.7% (-12.8% to -12.6%), 15/15 |
+| 4 | 63.7 (63.6 to 63.8) | 63.7 (63.6 to 63.8) | 66.8 (66.7 to 66.9) | 74.2 (74.1 to 74.2) | +3.8% (+3.7% to +3.8%), 3/15 | -9.7% (-9.7% to -9.6%), 15/15 |
+| 5 | 75.6 (75.6 to 75.8) | 75.6 (75.6 to 75.8) | 77.2 (77.2 to 77.4) | 85.6 (85.6 to 85.6) | +1.4% (+1.4% to +1.6%), 3/15 | -12.4% (-12.4% to -12.2%), 15/15 |
+| 6 | 82.0 (82.0 to 82.1) | 82.0 (82.0 to 82.1) | 82.2 (82.1 to 82.2) | 94.3 (94.2 to 94.4) | -1.1% (-1.2% to -1.1%), 6/15 | -14.8% (-14.9% to -14.8%), 15/15 |
+| 7 | 94.7 (94.7 to 94.8) | 94.7 (94.7 to 94.8) | 93.2 (93.1 to 93.3) | 103.0 (102.8 to 103.1) | -0.7% (-0.7% to -0.7%), 14/15 | -10.0% (-10.1% to -10.0%), 15/15 |
+| 8 | 102.6 (102.3 to 102.7) | 102.6 (102.3 to 102.7) | 100.3 (100.2 to 100.4) | 105.2 (105.2 to 105.2) | -1.9% (-1.9% to -1.8%), 12/15 | -5.4% (-5.5% to -5.3%), 15/15 |
+
+Rows that failed or were rejected: 0.
+
+Source: `gpu_day4/cpasync_eval_r1.json` (job 3494341, commit eef8f38, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day4/cpasync_eval_r2.json` (job 3494341, commit eef8f38, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20); `gpu_day4/cpasync_eval_r3.json` (job 3494341, commit eef8f38, NVIDIA A100-SXM4-80GB, humming-kernels 0.1.20).
+
+Software: PyTorch 2.14.0, Triton 3.8.0, vLLM 0.35.0, CUTLASS DSL 4.8.0, FlashInfer 0.7.6.post1, CUDA 13.0, driver 595.91.07.
+
+<!-- /tables -->
+
 ### Control: random routing
 
 Same weights, hidden states, routing weights and steps as above; only the expert ids are replaced, with k distinct experts per token drawn uniformly at random.

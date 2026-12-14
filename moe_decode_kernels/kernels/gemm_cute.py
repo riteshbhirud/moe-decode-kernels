@@ -41,13 +41,15 @@ class CuteCfg:
 
 # Cold-L2 tile search on A100 80GB, bench/tune_cute.py: (E, N, H, k) -> {M: tile}
 TUNED_FC1: dict[tuple, dict[int, CuteCfg]] = {
-    (64, 1408, 2048, 6): {1: CuteCfg(2, 6, 1), 2: CuteCfg(4, 2, 2), 4: CuteCfg(1, 4, 4),
+    # M=1: cp.async, tuned on real layers (job 3484192); 13% faster than the register-ring tile on
+    # held-out steps (job 3494341). Other M and the E128 shape keep the register ring.
+    (64, 1408, 2048, 6): {1: CuteCfg(1, 2, 1, True), 2: CuteCfg(4, 2, 2), 4: CuteCfg(1, 4, 4),
                           8: CuteCfg(4, 1, 4), 16: CuteCfg(2, 4, 4)},
     (128, 768, 2048, 8): {1: CuteCfg(4, 6, 1), 2: CuteCfg(1, 4, 2), 4: CuteCfg(1, 1, 2),
                           8: CuteCfg(4, 4, 4), 16: CuteCfg(4, 4, 4)},
 }
 TUNED_FC2: dict[tuple, dict[int, CuteCfg]] = {
-    (64, 1408, 2048, 6): {1: CuteCfg(4, 4, 1), 2: CuteCfg(1, 4, 2), 4: CuteCfg(4, 1, 4),
+    (64, 1408, 2048, 6): {1: CuteCfg(1, 2, 1, True), 2: CuteCfg(1, 4, 2), 4: CuteCfg(4, 1, 4),
                           8: CuteCfg(1, 1, 4), 16: CuteCfg(4, 2, 4)},
     (128, 768, 2048, 8): {1: CuteCfg(1, 4, 1), 2: CuteCfg(4, 1, 2), 4: CuteCfg(1, 1, 4),
                           8: CuteCfg(1, 1, 4), 16: CuteCfg(4, 2, 4)},

@@ -557,6 +557,76 @@ def byte_table(out):
                    "M=1 (k experts), BF16 / INT4"], rows), ""]
 
 
+CP_COLS = (("Register ring (previous default)", "cute", "cute"),
+           ("cp.async", "cute_cp", "cute_cp"),
+           ("FlashInfer NVFP4", "fi_nvfp4", "fi_nvfp4+tuned1"))
+
+
+def cpasync_tables(d, out):
+    """CuTe with cp.async weight loads vs the register-ring kernel vs FlashInfer's SM80 NVFP4, all in
+    the same job, evaluated three times (separate processes) on the same steps."""
+    files = sorted(d.glob("cpasync_eval_r*.json"))
+    if not files:
+        return
+    reps = [load(f) for f in files]
+    layers = sorted({r["layer"] for r in reps[0]["rows"]})
+    shape = reps[0]["rows"][0]["shape"]
+
+    def by(rep, mode, backend, config, M):
+        return {r["layer"]: r["us"] for r in rep["rows"]
+                if r["status"] == "ok" and r["mode"] == mode and r["backend"] == backend
+                and r["config"] == config and r["M"] == M}
+
+    def spread(vals, fmt="{:.1f}"):
+        vals = sorted(vals)
+        return fmt.format(statistics.median(vals)) + " (" + fmt.format(vals[0]) + " to " + \
+            fmt.format(vals[-1]) + ")"
+    bad = sum(r["status"] != "ok" for rep in reps for r in rep["rows"])
+    out += ["# CuTe with cp.async weight loads", "",
+            f"## cp.async against the register ring and FlashInfer NVFP4, {shape}", "",
+            f"Real weights, hidden states and routing; held-out text; {len(layers)} layers "
+            f"({', '.join(map(str, layers))}) x 64 steps; cold L2. All three backends in one job, "
+            f"evaluated {len(reps)} times in separate processes on the same steps. Each cell: the "
+            f"median over the {len(reps)} repeats of the pooled median, and in brackets the range "
+            "over repeats. CuTe tiles were tuned per variant on the tuning split (job 3484192); "
+            "FlashInfer's tactic is its best on the tuning split, tuned the same way in this job. "
+            "The new default is cp.async at M=1 and the register ring elsewhere. The comparison "
+            "columns are step by step (negative: cp.async faster), with the layers where cp.async "
+            "is faster, summed over repeats.", ""]
+    for mode, title in (("independent", "M independent tokens from M documents"),
+                        ("chain", "M consecutive tokens of one sequence")):
+        rows = []
+        for M in sorted({r["M"] for r in reps[0]["rows"]}):
+            cols = {lab: [by(rep, mode, b, c, M) for rep in reps] for lab, b, c in CP_COLS}
+            med = {lab: [pooled(x) for x in v] for lab, v in cols.items()}
+            ring, cp, fi = (cols[c[0]] for c in CP_COLS)
+            vs = lambda a, b: [100 * (paired(x, y) - 1) for x, y in zip(a, b)]
+            wins = lambda a, b: sum(statistics.median(x[lay]) < statistics.median(y[lay])
+                                    for x, y in zip(a, b) for lay in x)
+            new = med[CP_COLS[1][0]] if M == 1 else med[CP_COLS[0][0]]
+            rows.append([M, spread(new)] + [spread(med[c[0]]) for c in CP_COLS]
+                        + [spread(vs(cp, ring), "{:+.1f}%") + f", {wins(cp, ring)}/{len(layers) * len(reps)}",
+                           spread(vs(cp, fi), "{:+.1f}%") + f", {wins(cp, fi)}/{len(layers) * len(reps)}"])
+        out += [f"**{title}**, median us", "",
+                table(["M", "CuTe default (new)"] + [c[0] for c in CP_COLS]
+                      + ["cp.async vs register ring", "cp.async vs NVFP4"], rows), ""]
+    out += [f"Rows that failed or were rejected: {bad}.", "",
+            source(*files), "", software(files[0]), ""]
+    out += ["## cp.async at M=1, per layer", "",
+            "Median us per layer, each repeat separately (r1 / r2 / r3).", ""]
+    rows = []
+    for mode in ("independent", "chain"):
+        for lay in layers:
+            cell = {lab: [statistics.median(by(rep, mode, b, c, 1)[lay]) for rep in reps]
+                    for lab, b, c in CP_COLS}
+            ring, cp, fi = (cell[c[0]] for c in CP_COLS)
+            rows.append([mode, lay] + [" / ".join(f"{v:.1f}" for v in cell[c[0]]) for c in CP_COLS]
+                        + [f"{sum(a < b for a, b in zip(cp, ring))}/{len(reps)}",
+                           f"{sum(a < b for a, b in zip(cp, fi))}/{len(reps)}"])
+    out += [table(["Steps", "Layer"] + [c[0] for c in CP_COLS]
+                  + ["cp.async faster than register ring", "cp.async faster than NVFP4"], rows), ""]
+
+
 def build(root=ROOT) -> str:
     d1, d2 = root / "gpu_day1", root / "gpu_day2"
     out = ["# Results", "",
@@ -574,6 +644,9 @@ def build(root=ROOT) -> str:
         out += ["# Speculative-decoding verification shapes", ""]
         verify_tables(d3, out)
         model_tables(d3, out, "model_quality.json", "NVFP4 against INT4 g128: ")
+    d4 = root / "gpu_day4"
+    if d4.exists():
+        cpasync_tables(d4, out)
     synthetic_tables(d2, d1, out)
     byte_table(out)
     return "\n".join(out).rstrip() + "\n"
