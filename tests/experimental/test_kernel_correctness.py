@@ -84,6 +84,19 @@ def test_w4a16_routing_and_kchunk(routing, bk):
     assert_close(out, ref, dtype, f"w4a16 {routing} bk={bk}")
 
 
+@pytest.mark.parametrize("shape", [(8, 512, 1024, 2), (6, 640, 512, 2)])
+@pytest.mark.parametrize("bk", [256, 512])
+@pytest.mark.parametrize("M", [1, 5])
+def test_w4a16_multi_group_block_k(shape, bk, M):
+    # N=640 is not a multiple of 256 or 512, so the last FC2 step is partly masked.
+    E, N, H, k = shape
+    dtype = DTYPES[-1]
+    out, ref = run_w4(E, N, H, k, M, dtype, "random", _cfg(32, bk), seed=bk + M)
+    assert_close(out, ref, dtype, f"w4a16 {shape} bk={bk} M={M}")
+    same, _ = run_w4(E, N, H, k, M, dtype, "random", _cfg(32, 128), seed=bk + M)
+    assert torch.equal(out, same), "each group keeps its own dot, so results match block_k=128"
+
+
 @pytest.mark.parametrize("fmt", ["bf16", "w4a16"])
 def test_invalid_ids_contribute_zero(fmt):
     from moe_decode_kernels.kernels.moe_triton import moe_forward

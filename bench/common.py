@@ -64,7 +64,7 @@ def environment(include_gpu: bool = True) -> dict:
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "versions": {p: _ver(p) for p in (
-            "torch", "triton", "vllm", "flashinfer-python", "nvidia-cutlass-dsl",
+            "torch", "triton", "vllm", "humming-kernels", "flashinfer-python", "nvidia-cutlass-dsl",
             "nvidia-cudnn-cu12", "nvidia-cudnn-cu13", "numpy")},
         "git": {"repo": _git(REPO)},
         "config_dir": os.environ.get("MOE_DECODE_CONFIG_DIR", "<package default>"),
@@ -169,6 +169,53 @@ def time_graph(calls, replays: int = 200, warmup_replays: int = 10,
     out["l2_flush_between_replays"] = flush is not None
     del g, flush
     return out
+
+
+class GraphTimer:
+    """One CUDA graph per backend and M, replayed over many routings.
+
+    calls: one closure per weight copy. Each must read its inputs from `bufs`, which run()
+    overwrites before every replay, so the graph sees routing it was not captured with. L2 is
+    flushed after the inputs are written and before the timed replay.
+    """
+
+    def __init__(self, calls, bufs):
+        import torch
+        self.calls, self.bufs = calls, bufs
+        self.flush = torch.empty(2 * l2_bytes(), dtype=torch.uint8, device="cuda")
+        s = torch.cuda.Stream()
+        with torch.cuda.stream(s):
+            for c in calls:
+                c()
+        torch.cuda.synchronize()
+        self.graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(self.graph):
+            outs = [c() for c in calls]
+        self.out = outs[-1]
+
+    def run(self, samples, replays: int, keep_outputs: int = 0):
+        """Per-call time in us, [sample][replay], and the first keep_outputs samples' outputs."""
+        import torch
+        ev, outs = [], []
+        for _ in range(5):
+            self.graph.replay()
+        for i, sample in enumerate(samples):
+            for b, v in zip(self.bufs, sample):
+                b.copy_(v)
+            row = []
+            for _ in range(replays):
+                self.flush.zero_()
+                a, b = (torch.cuda.Event(enable_timing=True) for _ in range(2))
+                a.record()
+                self.graph.replay()
+                b.record()
+                row.append((a, b))
+            ev.append(row)
+            if i < keep_outputs:
+                outs.append(self.out.clone())
+        torch.cuda.synchronize()
+        n = len(self.calls)
+        return [[a.elapsed_time(b) * 1e3 / n for a, b in row] for row in ev], outs
 
 
 def latest_copy_bw(gpu_name: str) -> dict | None:

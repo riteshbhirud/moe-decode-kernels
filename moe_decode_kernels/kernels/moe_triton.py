@@ -87,6 +87,17 @@ def _dot(a, b, DOT_F32: tl.constexpr, DOT_PRECISION: tl.constexpr):
 
 
 @triton.jit
+def _centred_weight(q, DTYPE: tl.constexpr):
+    # q in 0..15, OR-ed into the mantissa of 128.0, reads back as 128 + q; subtracting 136 gives
+    # q - 8 exactly. Small integers have zero low mantissa bits, so BF16 is the top half as is.
+    f = ((q << 16) | 0x43000000).to(tl.float32, bitcast=True) - 136.0
+    if DTYPE == tl.bfloat16:
+        return (f.to(tl.int32, bitcast=True) >> 16).to(tl.int16).to(tl.bfloat16, bitcast=True)
+    else:
+        return f.to(DTYPE)
+
+
+@triton.jit
 def _wtile(w_ptr, s_ptr, e, offs_w, wmask, k0, offs_k, kmask,
            stride_we, stride_wn, stride_wk, stride_se, stride_sn, stride_sg,
            xt, W4: tl.constexpr, GROUP: tl.constexpr, BLOCK_W: tl.constexpr,
@@ -99,10 +110,10 @@ def _wtile(w_ptr, s_ptr, e, offs_w, wmask, k0, offs_k, kmask,
                         mask=wmask[:, None], other=0)
         shifts = tl.arange(0, 8) * 4
         q = (words[:, :, None] >> shifts[None, None, :]) & 0xF
-        q = tl.reshape(q, (BLOCK_W, BLOCK_K)) - 8
+        w = _centred_weight(tl.reshape(q, (BLOCK_W, BLOCK_K)), xt.dtype)
         s = tl.load(s_ptr + e * stride_se + offs_w * stride_sn
                     + (k0 // GROUP) * stride_sg, mask=wmask, other=0.0)
-        part = _dot(q.to(xt.dtype), xt, DOT_F32, DOT_PRECISION)
+        part = _dot(w, xt, DOT_F32, DOT_PRECISION)
         return part * s.to(tl.float32)[:, None]
     else:
         w = tl.load(w_ptr + e * stride_we + offs_w[:, None] * stride_wn
@@ -119,7 +130,10 @@ def _gemm_kernel(a_ptr, w_ptr, s_ptr, out_ptr, active_ptr, pairs_ptr, nact_ptr,
                  FC1: tl.constexpr, W4: tl.constexpr, GROUP: tl.constexpr,
                  T_PAD: tl.constexpr, BLOCK_W: tl.constexpr, BLOCK_K: tl.constexpr,
                  DOT_F32: tl.constexpr, DOT_PRECISION: tl.constexpr,
-                 FOLD: tl.constexpr, BLOCK_P: tl.constexpr, BLOCK_E: tl.constexpr):
+                 FOLD: tl.constexpr, BLOCK_P: tl.constexpr, BLOCK_E: tl.constexpr,
+                 K_GROUPS: tl.constexpr):
+    # BLOCK_K is the K extent of one dot. K_GROUPS > 1 (W4 only) loads that many scale groups per
+    # loop step; each group keeps its own dot and scale, so the arithmetic does not change.
     pid_s = tl.program_id(0)
     pid_w = tl.program_id(1)
     offs_t = tl.arange(0, T_PAD)
@@ -142,20 +156,27 @@ def _gemm_kernel(a_ptr, w_ptr, s_ptr, out_ptr, active_ptr, pairs_ptr, nact_ptr,
 
     acc = tl.zeros([BLOCK_W, T_PAD], dtype=tl.float32)
     acc_u = tl.zeros([BLOCK_W, T_PAD], dtype=tl.float32)
-    for k0 in range(0, K, BLOCK_K):
-        offs_k = k0 + tl.arange(0, BLOCK_K)
-        kmask = offs_k < K
-        xt = tl.load(a_ptr + arow[None, :] * stride_am + offs_k[:, None],
-                     mask=kmask[:, None] & tvalid[None, :], other=0.0)
-        acc += _wtile(w_ptr, s_ptr, e, offs_w, wmask, k0, offs_k, kmask,
-                      stride_we, stride_wn, stride_wk, stride_se, stride_sn,
-                      stride_sg, xt, W4, GROUP, BLOCK_W, BLOCK_K, DOT_F32,
-                      DOT_PRECISION)
-        if FC1:
-            acc_u += _wtile(w_ptr, s_ptr, e, offs_w + N_OUT, wmask, k0, offs_k,
-                            kmask, stride_we, stride_wn, stride_wk, stride_se,
-                            stride_sn, stride_sg, xt, W4, GROUP, BLOCK_W,
-                            BLOCK_K, DOT_F32, DOT_PRECISION)
+    for kb in range(0, K, BLOCK_K * K_GROUPS):
+        for kg in tl.static_range(K_GROUPS):
+            k0 = kb + kg * BLOCK_K
+            offs_k = k0 + tl.arange(0, BLOCK_K)
+            kmask = offs_k < K
+            if K_GROUPS > 1:
+                # A block comparison: the interpreter gives a broadcast scalar comparison int32 data.
+                wm = wmask & (tl.zeros([BLOCK_W], dtype=tl.int32) + k0 < K)
+            else:
+                wm = wmask
+            xt = tl.load(a_ptr + arow[None, :] * stride_am + offs_k[:, None],
+                         mask=kmask[:, None] & tvalid[None, :], other=0.0)
+            acc += _wtile(w_ptr, s_ptr, e, offs_w, wm, k0, offs_k, kmask,
+                          stride_we, stride_wn, stride_wk, stride_se, stride_sn,
+                          stride_sg, xt, W4, GROUP, BLOCK_W, BLOCK_K, DOT_F32,
+                          DOT_PRECISION)
+            if FC1:
+                acc_u += _wtile(w_ptr, s_ptr, e, offs_w + N_OUT, wm, k0, offs_k,
+                                kmask, stride_we, stride_wn, stride_wk, stride_se,
+                                stride_sn, stride_sg, xt, W4, GROUP, BLOCK_W,
+                                BLOCK_K, DOT_F32, DOT_PRECISION)
 
     omask = wmask[:, None] & tvalid[None, :]
     optr = out_ptr + pairs.to(tl.int64)[None, :] * stride_om + offs_w[:, None]
@@ -235,9 +256,9 @@ def moe_forward(x: torch.Tensor, w13: torch.Tensor, w2: torch.Tensor,
     if cfg is None:
         from .configs import get_config
         cfg = get_config(E, N, H, M, "w4a16" if w4 else "bf16", x.device)
-    for g in (cfg.fc1, cfg.fc2):
-        if w4 and (g.block_k > group_size or group_size % g.block_k):
-            raise ValueError("W4A16 needs block_k | group_size")
+    for g, K in ((cfg.fc1, H), (cfg.fc2, N)):
+        if w4 and group_size % g.block_k and (g.block_k % group_size or g.block_k > K):
+            raise ValueError("W4A16 needs block_k | group_size, or group_size | block_k <= K")
 
     P = M * k
     ids = topk_ids.reshape(-1).to(torch.int32)
@@ -262,18 +283,20 @@ def moe_forward(x: torch.Tensor, w13: torch.Tensor, w2: torch.Tensor,
     sst2 = s2.stride() if w4 else (0, 0, 0)
 
     g = cfg.fc1
+    kg = max(1, g.block_k // group_size) if w4 else 1
     _gemm_kernel[(max_slots, triton.cdiv(N, g.block_w))](
         x, w13, sa, inter, active, pairs, nact, ids, P, E, N, H, k,
         x.stride(0), *w13.stride(), *sst13, inter.stride(0),
         FC1=True, W4=w4, GROUP=group_size, T_PAD=tp, BLOCK_W=g.block_w,
-        BLOCK_K=g.block_k, DOT_F32=dot_f32, DOT_PRECISION=prec, **meta,
+        BLOCK_K=g.block_k // kg, K_GROUPS=kg, DOT_F32=dot_f32, DOT_PRECISION=prec, **meta,
         num_warps=g.num_warps, num_stages=g.num_stages)
     g = cfg.fc2
+    kg = max(1, g.block_k // group_size) if w4 else 1
     _gemm_kernel[(max_slots, triton.cdiv(H, g.block_w))](
         inter, w2, sb, y, active, pairs, nact, ids, P, E, H, N, k,
         inter.stride(0), *w2.stride(), *sst2, y.stride(0),
         FC1=False, W4=w4, GROUP=group_size, T_PAD=tp, BLOCK_W=g.block_w,
-        BLOCK_K=g.block_k, DOT_F32=dot_f32, DOT_PRECISION=prec, **meta,
+        BLOCK_K=g.block_k // kg, K_GROUPS=kg, DOT_F32=dot_f32, DOT_PRECISION=prec, **meta,
         num_warps=g.num_warps, num_stages=g.num_stages)
     _combine_kernel[(M, triton.cdiv(H, cfg.combine_block_h))](
         y, ids, topk_weights, out, H, E, y.stride(0), out.stride(0),

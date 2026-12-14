@@ -63,9 +63,13 @@ def write_table(E, N, H, fmt, arch, table: dict[int, MoECfg], meta: dict,
 
 def candidate_space(fmt: str, M: int, quick: bool = False):
     bws = (16, 32, 64) if not quick else (16, 32)
-    bks = (64, 128) if fmt == "w4a16" else (64, 128, 256)
+    bks = (64, 128, 256)
+    if fmt == "w4a16" and not quick:
+        bks = (64, 128, 256, 512)
+    elif fmt == "w4a16":
+        bks = (64, 128)
     warps = (4,) if quick else (2, 4, 8)
-    stages = (3, 4) if quick else (2, 3, 4, 5)
+    stages = (3, 4) if quick else (2, 3, 4, 5, 6) if fmt == "w4a16" else (2, 3, 4, 5)
     for bw in bws:
         for bk in bks:
             for w in warps:

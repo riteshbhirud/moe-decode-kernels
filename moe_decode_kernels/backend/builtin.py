@@ -7,7 +7,7 @@ import os
 import torch
 
 from ..ref.moe_ref import moe_ref
-from ..ref.quant import pack_kmajor
+from ..ref.quant import pack_kmajor, pack_mma, pack_record, pack_scales_mma
 from .base import Experts, MoEWeights
 from .registry import register
 
@@ -97,6 +97,62 @@ class TritonDecodeW4A16Fold(TritonDecodeW4A16):
     name = "triton_decode_w4a16_fold"
     force_fold = True
     auto_select = False
+
+
+@register
+class CuteDecodeW4A16(Experts):
+    """FC1 and FC2 in CuTe DSL, SM80 only. Opt-in: the Triton kernels stay the default."""
+    name = "cute_decode_w4a16"
+    weight_format = "w4a16"
+    priority = 20
+    auto_select = False
+    max_tokens = 16
+    tile = None  # (fc1, fc2) CuteCfg, or None for the tuned table
+
+    @classmethod
+    def supported_arch(cls):
+        return frozenset({"sm80"})
+
+    @classmethod
+    def supported_dtypes(cls):
+        return frozenset({torch.bfloat16})
+
+    @classmethod
+    def is_available(cls):
+        if importlib.util.find_spec("cutlass") is None:
+            return False, "nvidia-cutlass-dsl not installed"
+        return _triton_ok()
+
+    def prepare(self, weights: MoEWeights, device):
+        q = weights.quant
+        assert q.group_size == 128
+        self.w13, self.w2 = pack_mma(q.q13).to(device), pack_mma(q.q2).to(device)
+        self.s13, self.s2 = (pack_scales_mma(s).to(device, torch.bfloat16)
+                             for s in (q.s13, q.s2))
+
+    def set_tile(self, tile):
+        self.tile = tile
+
+    def forward(self, x, topk_ids, topk_weights):
+        from ..kernels.gemm_cute import moe_forward
+        fc1, fc2 = self.tile or (None, None)
+        return moe_forward(x, self.w13, self.s13, self.w2, self.s2, topk_ids, topk_weights,
+                           fc1=fc1, fc2=fc2)
+
+
+@register
+class CuteDecodeW4A16Record(CuteDecodeW4A16):
+    """Experimental: the CuTe kernels on the record layout (codes and scales of each 16 x 128
+    tile together, quant.pack_record)."""
+    name = "cute_decode_w4a16_rec"
+    priority = 21
+
+    def prepare(self, weights: MoEWeights, device):
+        q = weights.quant
+        assert q.group_size == 128
+        self.w13, self.w2 = (pack_record(c, s.to(torch.bfloat16)).to(device)
+                             for c, s in ((q.q13, q.s13), (q.q2, q.s2)))
+        self.s13 = self.s2 = None
 
 
 class _TorchRef(Experts):

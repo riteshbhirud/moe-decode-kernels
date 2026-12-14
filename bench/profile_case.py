@@ -4,9 +4,60 @@ from __future__ import annotations
 import argparse
 import json
 
-import common  # noqa: F401
+import common
 
 from moe_decode_kernels.ref.moe_ref import SHAPES
+
+
+def run_backend(args) -> int:
+    """Replay one backend in a CUDA graph, with the inputs and weights bench_moe uses.
+
+    The profiler API is only on around the replays, so use ncu --profile-from-start off or
+    nsys --capture-range=cudaProfilerApi.
+    """
+    import bench_moe
+    import torch
+
+    from moe_decode_kernels.backend import MoEWeights, get
+    from moe_decode_kernels.ref import quant as Q
+
+    E, N, H, k = SHAPES[args.shape]
+    dev = torch.device("cuda")
+    w13, w2, _, _ = bench_moe.load_weights(
+        argparse.Namespace(weights="synthetic", seed=0), args.shape)
+    if args.fmt == "w4a16":
+        mw = MoEWeights.from_quant(
+            Q.quantize_moe(w13.float(), w2.float(), scale_dtype=torch.bfloat16), top_k=k)
+    else:
+        mw = MoEWeights.from_dense(w13, w2, top_k=k)
+    x, ids, tw = (t.to(dev) for t in bench_moe.make_inputs(args.M, E, H, k, None, "random", 0))
+    insts = []
+    for _ in range(args.copies):
+        inst = get(args.backend)()
+        inst.prepare(mw, dev)
+        inst.warmup(x, ids, tw)
+        insts.append(inst)
+    flush = torch.empty(2 * common.l2_bytes(), dtype=torch.uint8, device=dev)
+    g = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(g):
+        for inst in insts:
+            inst.forward(x, ids, tw)
+    for _ in range(3):
+        g.replay()
+    flush.zero_()
+    torch.cuda.synchronize()
+    torch.cuda.profiler.start()
+    for _ in range(args.iters):
+        g.replay()
+        if args.flush:
+            flush.zero_()
+    torch.cuda.synchronize()
+    torch.cuda.profiler.stop()
+    distinct = int(torch.unique(ids).numel())
+    nbytes = (distinct * bench_moe.per_expert_bytes(args.fmt, N, H)
+              + bench_moe.act_bytes(args.M, N, H, k))
+    print(json.dumps({**vars(args), "bytes_per_forward": nbytes}))
+    return 0
 
 
 def main(argv=None) -> int:
@@ -17,11 +68,19 @@ def main(argv=None) -> int:
     ap.add_argument("--M", type=int, default=1)
     ap.add_argument("--iters", type=int, default=5)
     ap.add_argument("--fold", action="store_true", help="routing computed inside FC1/FC2")
+    ap.add_argument("--backend", default=None,
+                    help="profile this registered backend inside a CUDA graph")
+    ap.add_argument("--copies", type=int, default=1,
+                    help="with --backend: weight copies per graph (cold cache as in bench_moe)")
+    ap.add_argument("--flush", action="store_true",
+                    help="with --backend: overwrite L2 between replays")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     if args.dry_run:
         print(json.dumps(vars(args), indent=1))
         return 0
+    if args.backend:
+        return run_backend(args)
 
     import dataclasses
 

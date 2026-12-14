@@ -15,7 +15,8 @@ from moe_decode_kernels.ref.moe_ref import SHAPES
 DEFAULT_BACKENDS = {
     "bf16": ["triton_decode_bf16", "triton_decode_bf16_fold", "vllm_triton_bf16",
              "flashinfer_frost_bf16", "flashinfer_cudnn_bf16"],
-    "w4a16": ["triton_decode_w4a16", "triton_decode_w4a16_fold", "vllm_marlin_w4a16"],
+    "w4a16": ["triton_decode_w4a16", "triton_decode_w4a16_fold", "vllm_marlin_w4a16",
+              "vllm_humming_w4a16", "cute_decode_w4a16"],
 }
 
 

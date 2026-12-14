@@ -1,0 +1,100 @@
+{
+ "kind": "nsys_summary",
+ "traces": [
+  {
+   "file": "nsys_triton_decode_w4a16.sqlite",
+   "forwards": 350,
+   "kernels": [
+    {
+     "position": 0,
+     "kernel": "_gemm_kernel",
+     "median_us": 47.531,
+     "ctas": 264,
+     "threads_per_cta": 128,
+     "registers_per_thread": 128,
+     "shared_memory_bytes_per_cta": 24576
+    },
+    {
+     "position": 1,
+     "kernel": "_gemm_kernel",
+     "median_us": 22.885,
+     "ctas": 192,
+     "threads_per_cta": 128,
+     "registers_per_thread": 96,
+     "shared_memory_bytes_per_cta": 32768
+    },
+    {
+     "position": 2,
+     "kernel": "_combine_kernel",
+     "median_us": 1.825,
+     "ctas": 8,
+     "threads_per_cta": 128,
+     "registers_per_thread": 29,
+     "shared_memory_bytes_per_cta": 0
+    }
+   ],
+   "median_forward_span_us": 72.177
+  },
+  {
+   "file": "nsys_vllm_marlin_w4a16.sqlite",
+   "forwards": 350,
+   "kernels": [
+    {
+     "position": 0,
+     "kernel": "moe_align_block_size_small_batch_expert_kernel",
+     "median_us": 12.227,
+     "ctas": 1,
+     "threads_per_cta": 320,
+     "registers_per_thread": 31,
+     "shared_memory_bytes_per_cta": 16900
+    },
+    {
+     "position": 1,
+     "kernel": "vectorized_elementwise_kernel",
+     "median_us": 1.44,
+     "ctas": 1,
+     "threads_per_cta": 128,
+     "registers_per_thread": 16,
+     "shared_memory_bytes_per_cta": 0
+    },
+    {
+     "position": 2,
+     "kernel": "Marlin",
+     "median_us": 19.365,
+     "ctas": 324,
+     "threads_per_cta": 128,
+     "registers_per_thread": 128,
+     "shared_memory_bytes_per_cta": 54613
+    },
+    {
+     "position": 3,
+     "kernel": "act_and_mul_kernel",
+     "median_us": 2.368,
+     "ctas": 6,
+     "threads_per_cta": 176,
+     "registers_per_thread": 31,
+     "shared_memory_bytes_per_cta": 0
+    },
+    {
+     "position": 4,
+     "kernel": "Marlin",
+     "median_us": 14.532,
+     "ctas": 324,
+     "threads_per_cta": 128,
+     "registers_per_thread": 128,
+     "shared_memory_bytes_per_cta": 54613
+    },
+    {
+     "position": 5,
+     "kernel": "reduce_kernel",
+     "median_us": 5.057,
+     "ctas": 4,
+     "threads_per_cta": 128,
+     "registers_per_thread": 47,
+     "shared_memory_bytes_per_cta": 16
+    }
+   ],
+   "median_forward_span_us": 55.629
+  }
+ ]
+}

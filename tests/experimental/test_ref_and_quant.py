@@ -76,6 +76,35 @@ def test_gptq_nibble_order():
             assert (qw[0, k // 8, n] >> (4 * (k % 8))) & 0xF == q[0, n, k]
 
 
+def test_pack_mma_roundtrip():
+    q = torch.randint(0, 16, (3, 48, 256), dtype=torch.uint8)
+    words = Q.pack_mma(q)
+    assert words.shape == (3, 3, 4, 32, 4) and words.is_contiguous()
+    assert words.numel() == Q.pack_kmajor(q).numel()
+    assert torch.equal(Q.unpack_mma(words), q)
+
+
+def test_pack_mma_follows_the_m16n8k16_a_operand():
+    q = torch.randint(0, 16, (32, 128), dtype=torch.uint8)
+    words = Q.pack_mma(q).to(torch.int64) & 0xFFFFFFFF
+    for rb in range(2):
+        for k16 in range(8):
+            for lane in range(32):
+                w = int(words[rb, k16 // 4, lane, k16 % 4])
+                g, c = lane // 4, 2 * (lane % 4)
+                regs = [(g, c), (g + 8, c), (g, c + 8), (g + 8, c + 8)]
+                for r, (row, col) in enumerate(regs):
+                    pair = (w >> (4 * r)) & 0x000F000F
+                    assert pair & 0xFFFF == q[16 * rb + row, 16 * k16 + col]
+                    assert pair >> 16 == q[16 * rb + row, 16 * k16 + col + 1]
+
+
+@pytest.mark.parametrize("shape", [(40, 128), (32, 96)])
+def test_pack_mma_rejects_partial_blocks(shape):
+    with pytest.raises(ValueError):
+        Q.pack_mma(torch.zeros(shape, dtype=torch.uint8))
+
+
 @pytest.mark.parametrize("scale_dtype", [torch.bfloat16, torch.float16, torch.float32])
 def test_requantize_is_idempotent(scale_dtype):
     w = torch.randn(2, 16, 384) * 0.02
@@ -98,3 +127,11 @@ def test_zero_group_and_error_bound():
 def test_rejects_non_group_multiple():
     with pytest.raises(ValueError):
         Q.quantize_rtn(torch.randn(4, 200))
+
+
+@pytest.mark.parametrize("groups", [6, 8, 11, 16])
+def test_pack_scales_mma_pads_rows_to_16_bytes(groups):
+    s = torch.rand(3, 32, groups).to(torch.bfloat16)
+    p = Q.pack_scales_mma(s)
+    assert p.shape[-1] % 8 == 0 and p.shape[-1] - groups < 8 and p.is_contiguous()
+    assert torch.equal(p[..., :groups], s)
